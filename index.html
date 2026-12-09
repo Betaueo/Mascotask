@@ -940,6 +940,31 @@ h1,h2,h3,p{margin:0}
 /* V10: ecosystem care and live water atmosphere */
 .action-group{flex-wrap:wrap}.actionbar{flex-wrap:wrap}.ocean-care{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #dbe6d8;padding:8px 13px;color:#42675b;font-size:11px;background:#f8faf3}.ocean-health{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ocean-health progress{width:76px;height:6px;accent-color:#548e73}.ocean-event{display:flex;align-items:center;gap:6px;text-align:right}.ocean-dot{display:inline-block;flex:none;width:6px;height:6px;border-radius:50%;background:#67a48c}.stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(180deg,#8fb59a30,#8fa46a);opacity:var(--ocean-haze,0);transition:opacity 1.5s}.stage.is-night::after{background:linear-gradient(180deg,#53765e15,#5a785f)}
 @media(max-width:500px){.ocean-care{padding:7px 8px;font-size:10px;gap:5px}.ocean-health{gap:4px}.ocean-health progress{width:48px}.action-group{gap:2px}}
+/* Shared nursery and invitation controls */
+.care-nursery{margin-top:24px}
+.care-nursery h2{font-size:clamp(21px,3vw,28px);margin-bottom:9px}
+.care-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:8px}
+.care-card{display:flex;align-items:center;gap:9px;padding:10px;background:var(--paper);border:1px solid #dce7d9;border-radius:12px}
+.care-mark{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:9px;background:#e8f1e5;color:#36624e}
+.care-card h3{font-size:14px}
+.care-card h3 small{font-weight:500;color:#567269}
+.care-card p{color:#456a58;font-size:11px}
+.care-card button{margin-inline-start:auto;white-space:nowrap}
+.care-card button[aria-pressed="true"],.care-switcher button[aria-pressed="true"]{border-color:#6e9f83;background:#e7f1e4}
+.care-switcher{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.care-detail{padding-top:11px;margin-top:11px;border-top:1px solid #dce7d9}
+.care-detail h3{font-size:15px;margin-bottom:5px}
+.care-detail .pair-code{justify-content:flex-start;gap:7px}
+.care-detail .pair-code code{padding:6px 8px;border:1px solid #dce7d9;background:#f4f8ef;border-radius:7px;user-select:all}
+.care-detail .pair-end{color:#78453d}
+#stage-shared{padding:5px 8px;background:#e9f2e6;color:#315b49;border-radius:8px;font-weight:650}
+#swatches button:disabled{opacity:.75;cursor:default}
+.care-switcher[hidden],.care-detail[hidden],#pair-notice[hidden],#stage-shared[hidden]{display:none}
+@media(max-width:530px){
+  .pair-grid{grid-template-columns:1fr}
+  .care-card{flex-wrap:wrap}
+  .care-card button{white-space:normal}
+}
 </style>
 </head>
 <body>
@@ -994,6 +1019,7 @@ h1,h2,h3,p{margin:0}
             <button id="habitat-clean" type="button" data-icon-text="spark">Limpiar</button>
           </div>
           <div class="action-group action-end">
+            <button type="button" id="stage-shared" hidden></button>
           </div>
         </div>
         <div class="ocean-care" aria-label="Estado del ecosistema"><div class="ocean-health"><strong id="habitat-health">Limpieza 100%</strong><progress id="habitat-meter" max="100" value="100" aria-label="Limpieza del hábitat"></progress></div><div class="ocean-event"><span class="ocean-dot"></span><span id="habitat-event">Mar en calma</span></div></div>
@@ -1008,6 +1034,10 @@ h1,h2,h3,p{margin:0}
         <div class="species-traits" id="species-traits"><strong id="species-name"></strong><p id="species-detail"></p></div><div class="growth" id="growth"><span class="growth-icon" data-icon="seed"></span><div><strong>Sin adoptar</strong><p>Elige un huevo para empezar.</p></div></div>
       </aside>
     </div>
+    <section id="shared-nursery" class="care-nursery" aria-labelledby="shared-title" hidden>
+      <h2 id="shared-title">Animales compartidos</h2>
+      <div id="shared-cards" class="care-cards"></div>
+    </section>
     <section id="huevos" class="nursery" aria-labelledby="nursery-title">
       <div class="section-head">
         <div><h2 id="nursery-title">Elige tu huevo</h2><p>Cada tiburón nace en un minuto y crece con cada comida.</p></div>
@@ -3426,237 +3456,389 @@ a=extmap-allow-mixed`)!==-1){let n=i.sdp.split(`
     isIOS:${this.isIOS}
     isWebRTCSupported:${this.isWebRTCSupported()}
     isBrowserSupported:${this.isBrowserSupported()}
-    isUnifiedPlanSupported:${this.isUnifiedPlanSupported()}`}constructor(){this.isIOS=typeof navigator<"u"?["iPad","iPhone","iPod"].includes(navigator.platform):!1,this.supportedBrowsers=["firefox","chrome","safari"],this.minFirefoxVersion=59,this.minChromeVersion=72,this.minSafariVersion=605}},V8=r=>!r||/^[A-Za-z0-9]+(?:[ _-][A-Za-z0-9]+)*$/.test(r),s3=()=>Math.random().toString(36).slice(2),t3={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:["turn:eu-0.turn.peerjs.com:3478","turn:us-0.turn.peerjs.com:3478"],username:"peerjs",credential:"peerjsp"}],sdpSemantics:"unified-plan"},zR=class extends Gv{noop(){}blobToArrayBuffer(e,t){let s=new FileReader;return s.onload=function(i){i.target&&t(i.target.result)},s.readAsArrayBuffer(e),s}binaryStringToArrayBuffer(e){let t=new Uint8Array(e.length);for(let s=0;s<e.length;s++)t[s]=e.charCodeAt(s)&255;return t.buffer}isSecure(){return location.protocol==="https:"}constructor(...e){super(...e),this.CLOUD_HOST="0.peerjs.com",this.CLOUD_PORT=443,this.chunkedBrowsers={Chrome:1,chrome:1},this.defaultConfig=t3,this.browser=ky.getBrowser(),this.browserVersion=ky.getVersion(),this.pack=cR,this.unpack=aR,this.supports=(function(){let t={browser:ky.isBrowserSupported(),webRTC:ky.isWebRTCSupported(),audioVideo:!1,data:!1,binaryBlob:!1,reliable:!1};if(!t.webRTC)return t;let s;try{s=new RTCPeerConnection(t3),t.audioVideo=!0;let i;try{i=s.createDataChannel("_PEERJSTEST",{ordered:!0}),t.data=!0,t.reliable=!!i.ordered;try{i.binaryType="blob",t.binaryBlob=!ky.isIOS}catch{}}catch{}finally{i&&i.close()}}catch{}finally{s&&s.close()}return t})(),this.validateId=V8,this.randomToken=s3}},Qi=new zR,z8="PeerJS: ";var GR=class{get logLevel(){return this._logLevel}set logLevel(e){this._logLevel=e}log(...e){this._logLevel>=3&&this._print(3,...e)}warn(...e){this._logLevel>=2&&this._print(2,...e)}error(...e){this._logLevel>=1&&this._print(1,...e)}setLogFunction(e){this._print=e}_print(e,...t){let s=[z8,...t];for(let i in s)s[i]instanceof Error&&(s[i]="("+s[i].name+") "+s[i].message);e>=3?console.log(...s):e>=2?console.warn("WARNING",...s):e>=1&&console.error("ERROR",...s)}constructor(){this._logLevel=0}},be=new GR,YR={},G8=Object.prototype.hasOwnProperty,wi="~";function Vy(){}Object.create&&(Vy.prototype=Object.create(null),new Vy().__proto__||(wi=!1));function $8(r,e,t){this.fn=r,this.context=e,this.once=t||!1}function i3(r,e,t,s,i){if(typeof t!="function")throw new TypeError("The listener must be a function");var n=new $8(t,s||r,i),o=wi?wi+e:e;return r._events[o]?r._events[o].fn?r._events[o]=[r._events[o],n]:r._events[o].push(n):(r._events[o]=n,r._eventsCount++),r}function zv(r,e){--r._eventsCount===0?r._events=new Vy:delete r._events[e]}function pi(){this._events=new Vy,this._eventsCount=0}pi.prototype.eventNames=function(){var e=[],t,s;if(this._eventsCount===0)return e;for(s in t=this._events)G8.call(t,s)&&e.push(wi?s.slice(1):s);return Object.getOwnPropertySymbols?e.concat(Object.getOwnPropertySymbols(t)):e};pi.prototype.listeners=function(e){var t=wi?wi+e:e,s=this._events[t];if(!s)return[];if(s.fn)return[s.fn];for(var i=0,n=s.length,o=new Array(n);i<n;i++)o[i]=s[i].fn;return o};pi.prototype.listenerCount=function(e){var t=wi?wi+e:e,s=this._events[t];return s?s.fn?1:s.length:0};pi.prototype.emit=function(e,t,s,i,n,o){var a=wi?wi+e:e;if(!this._events[a])return!1;var c=this._events[a],l=arguments.length,u,h;if(c.fn){switch(c.once&&this.removeListener(e,c.fn,void 0,!0),l){case 1:return c.fn.call(c.context),!0;case 2:return c.fn.call(c.context,t),!0;case 3:return c.fn.call(c.context,t,s),!0;case 4:return c.fn.call(c.context,t,s,i),!0;case 5:return c.fn.call(c.context,t,s,i,n),!0;case 6:return c.fn.call(c.context,t,s,i,n,o),!0}for(h=1,u=new Array(l-1);h<l;h++)u[h-1]=arguments[h];c.fn.apply(c.context,u)}else{var d=c.length,p;for(h=0;h<d;h++)switch(c[h].once&&this.removeListener(e,c[h].fn,void 0,!0),l){case 1:c[h].fn.call(c[h].context);break;case 2:c[h].fn.call(c[h].context,t);break;case 3:c[h].fn.call(c[h].context,t,s);break;case 4:c[h].fn.call(c[h].context,t,s,i);break;default:if(!u)for(p=1,u=new Array(l-1);p<l;p++)u[p-1]=arguments[p];c[h].fn.apply(c[h].context,u)}}return!0};pi.prototype.on=function(e,t,s){return i3(this,e,t,s,!1)};pi.prototype.once=function(e,t,s){return i3(this,e,t,s,!0)};pi.prototype.removeListener=function(e,t,s,i){var n=wi?wi+e:e;if(!this._events[n])return this;if(!t)return zv(this,n),this;var o=this._events[n];if(o.fn)o.fn===t&&(!i||o.once)&&(!s||o.context===s)&&zv(this,n);else{for(var a=0,c=[],l=o.length;a<l;a++)(o[a].fn!==t||i&&!o[a].once||s&&o[a].context!==s)&&c.push(o[a]);c.length?this._events[n]=c.length===1?c[0]:c:zv(this,n)}return this};pi.prototype.removeAllListeners=function(e){var t;return e?(t=wi?wi+e:e,this._events[t]&&zv(this,t)):(this._events=new Vy,this._eventsCount=0),this};pi.prototype.off=pi.prototype.removeListener;pi.prototype.addListener=pi.prototype.on;pi.prefixed=wi;pi.EventEmitter=pi;YR=pi;var Ql={};Jl(Ql,"ConnectionType",()=>pc);Jl(Ql,"PeerErrorType",()=>hs);Jl(Ql,"BaseConnectionErrorType",()=>$R);Jl(Ql,"DataConnectionErrorType",()=>KR);Jl(Ql,"SerializationType",()=>jv);Jl(Ql,"SocketEventType",()=>dc);Jl(Ql,"ServerMessageType",()=>di);var pc=(function(r){return r.Data="data",r.Media="media",r})({}),hs=(function(r){return r.BrowserIncompatible="browser-incompatible",r.Disconnected="disconnected",r.InvalidID="invalid-id",r.InvalidKey="invalid-key",r.Network="network",r.PeerUnavailable="peer-unavailable",r.SslUnavailable="ssl-unavailable",r.ServerError="server-error",r.SocketError="socket-error",r.SocketClosed="socket-closed",r.UnavailableID="unavailable-id",r.WebRTC="webrtc",r})({}),$R=(function(r){return r.NegotiationFailed="negotiation-failed",r.ConnectionClosed="connection-closed",r})({}),KR=(function(r){return r.NotOpenYet="not-open-yet",r.MessageToBig="message-too-big",r})({}),jv=(function(r){return r.Binary="binary",r.BinaryUTF8="binary-utf8",r.JSON="json",r.None="raw",r})({}),dc=(function(r){return r.Message="message",r.Disconnected="disconnected",r.Error="error",r.Close="close",r})({}),di=(function(r){return r.Heartbeat="HEARTBEAT",r.Candidate="CANDIDATE",r.Offer="OFFER",r.Answer="ANSWER",r.Open="OPEN",r.Error="ERROR",r.IdTaken="ID-TAKEN",r.InvalidKey="INVALID-KEY",r.Leave="LEAVE",r.Expire="EXPIRE",r})({}),n3="1.5.5",WR=class extends YR.EventEmitter{constructor(e,t,s,i,n,o=5e3){super(),this.pingInterval=o,this._disconnected=!0,this._messagesQueue=[];let a=e?"wss://":"ws://";this._baseUrl=a+t+":"+s+i+"peerjs?key="+n}start(e,t){this._id=e;let s=`${this._baseUrl}&id=${e}&token=${t}`;this._socket||!this._disconnected||(this._socket=new WebSocket(s+"&version="+n3),this._disconnected=!1,this._socket.onmessage=i=>{let n;try{n=JSON.parse(i.data),be.log("Server message received:",n)}catch{be.log("Invalid server message",i.data);return}this.emit(dc.Message,n)},this._socket.onclose=i=>{this._disconnected||(be.log("Socket closed.",i),this._cleanup(),this._disconnected=!0,this.emit(dc.Disconnected))},this._socket.onopen=()=>{this._disconnected||(this._sendQueuedMessages(),be.log("Socket open"),this._scheduleHeartbeat())})}_scheduleHeartbeat(){this._wsPingTimer=setTimeout(()=>{this._sendHeartbeat()},this.pingInterval)}_sendHeartbeat(){if(!this._wsOpen()){be.log("Cannot send heartbeat, because socket closed");return}let e=JSON.stringify({type:di.Heartbeat});this._socket.send(e),this._scheduleHeartbeat()}_wsOpen(){return!!this._socket&&this._socket.readyState===1}_sendQueuedMessages(){let e=[...this._messagesQueue];this._messagesQueue=[];for(let t of e)this.send(t)}send(e){if(this._disconnected)return;if(!this._id){this._messagesQueue.push(e);return}if(!e.type){this.emit(dc.Error,"Invalid message");return}if(!this._wsOpen())return;let t=JSON.stringify(e);this._socket.send(t)}close(){this._disconnected||(this._cleanup(),this._disconnected=!0)}_cleanup(){this._socket&&(this._socket.onopen=this._socket.onmessage=this._socket.onclose=null,this._socket.close(),this._socket=void 0),clearTimeout(this._wsPingTimer)}},$v=class{constructor(e){this.connection=e}startConnection(e){let t=this._startPeerConnection();if(this.connection.peerConnection=t,this.connection.type===pc.Media&&e._stream&&this._addTracksToConnection(e._stream,t),e.originator){let s=this.connection,i={ordered:!!e.reliable},n=t.createDataChannel(s.label,i);s._initializeDataChannel(n),this._makeOffer()}else this.handleSDP("OFFER",e.sdp)}_startPeerConnection(){be.log("Creating RTCPeerConnection.");let e=new RTCPeerConnection(this.connection.provider.options.config);return this._setupListeners(e),e}_setupListeners(e){let t=this.connection.peer,s=this.connection.connectionId,i=this.connection.type,n=this.connection.provider;be.log("Listening for ICE candidates."),e.onicecandidate=o=>{!o.candidate||!o.candidate.candidate||(be.log(`Received ICE candidates for ${t}:`,o.candidate),n.socket.send({type:di.Candidate,payload:{candidate:o.candidate,type:i,connectionId:s},dst:t}))},e.oniceconnectionstatechange=()=>{switch(e.iceConnectionState){case"failed":be.log("iceConnectionState is failed, closing connections to "+t),this.connection.emitError($R.NegotiationFailed,"Negotiation of connection to "+t+" failed."),this.connection.close();break;case"closed":be.log("iceConnectionState is closed, closing connections to "+t),this.connection.emitError($R.ConnectionClosed,"Connection to "+t+" closed."),this.connection.close();break;case"disconnected":be.log("iceConnectionState changed to disconnected on the connection with "+t);break;case"completed":e.onicecandidate=()=>{};break}this.connection.emit("iceStateChanged",e.iceConnectionState)},be.log("Listening for data channel"),e.ondatachannel=o=>{be.log("Received data channel");let a=o.channel;n.getConnection(t,s)._initializeDataChannel(a)},be.log("Listening for remote stream"),e.ontrack=o=>{be.log("Received remote stream");let a=o.streams[0],c=n.getConnection(t,s);if(c.type===pc.Media){let l=c;this._addStreamToMediaConnection(a,l)}}}cleanup(){be.log("Cleaning up PeerConnection to "+this.connection.peer);let e=this.connection.peerConnection;if(!e)return;this.connection.peerConnection=null,e.onicecandidate=e.oniceconnectionstatechange=e.ondatachannel=e.ontrack=()=>{};let t=e.signalingState!=="closed",s=!1,i=this.connection.dataChannel;i&&(s=!!i.readyState&&i.readyState!=="closed"),(t||s)&&e.close()}async _makeOffer(){let e=this.connection.peerConnection,t=this.connection.provider;try{let s=await e.createOffer(this.connection.options.constraints);be.log("Created offer."),this.connection.options.sdpTransform&&typeof this.connection.options.sdpTransform=="function"&&(s.sdp=this.connection.options.sdpTransform(s.sdp)||s.sdp);try{await e.setLocalDescription(s),be.log("Set localDescription:",s,`for:${this.connection.peer}`);let i={sdp:s,type:this.connection.type,connectionId:this.connection.connectionId,metadata:this.connection.metadata};if(this.connection.type===pc.Data){let n=this.connection;i={...i,label:n.label,reliable:n.reliable,serialization:n.serialization}}t.socket.send({type:di.Offer,payload:i,dst:this.connection.peer})}catch(i){i!="OperationError: Failed to set local offer sdp: Called in wrong state: kHaveRemoteOffer"&&(t.emitError(hs.WebRTC,i),be.log("Failed to setLocalDescription, ",i))}}catch(s){t.emitError(hs.WebRTC,s),be.log("Failed to createOffer, ",s)}}async _makeAnswer(){let e=this.connection.peerConnection,t=this.connection.provider;try{let s=await e.createAnswer();be.log("Created answer."),this.connection.options.sdpTransform&&typeof this.connection.options.sdpTransform=="function"&&(s.sdp=this.connection.options.sdpTransform(s.sdp)||s.sdp);try{await e.setLocalDescription(s),be.log("Set localDescription:",s,`for:${this.connection.peer}`),t.socket.send({type:di.Answer,payload:{sdp:s,type:this.connection.type,connectionId:this.connection.connectionId},dst:this.connection.peer})}catch(i){t.emitError(hs.WebRTC,i),be.log("Failed to setLocalDescription, ",i)}}catch(s){t.emitError(hs.WebRTC,s),be.log("Failed to create answer, ",s)}}async handleSDP(e,t){t=new RTCSessionDescription(t);let s=this.connection.peerConnection,i=this.connection.provider;be.log("Setting remote description",t);let n=this;try{await s.setRemoteDescription(t),be.log(`Set remoteDescription:${e} for:${this.connection.peer}`),e==="OFFER"&&await n._makeAnswer()}catch(o){i.emitError(hs.WebRTC,o),be.log("Failed to setRemoteDescription, ",o)}}async handleCandidate(e){be.log("handleCandidate:",e);try{await this.connection.peerConnection.addIceCandidate(e),be.log(`Added ICE candidate for:${this.connection.peer}`)}catch(t){this.connection.provider.emitError(hs.WebRTC,t),be.log("Failed to handleCandidate, ",t)}}_addTracksToConnection(e,t){if(be.log(`add tracks from stream ${e.id} to peer connection`),!t.addTrack)return be.error("Your browser does't support RTCPeerConnection#addTrack. Ignored.");e.getTracks().forEach(s=>{t.addTrack(s,e)})}_addStreamToMediaConnection(e,t){be.log(`add stream ${e.id} to media connection ${t.connectionId}`),t.addStream(e)}},Wv=class extends YR.EventEmitter{emitError(e,t){be.error("Error:",t),this.emit("error",new qR(`${e}`,t))}},qR=class extends Error{constructor(e,t){typeof t=="string"?super(t):(super(),Object.assign(this,t)),this.type=e}},qv=class extends Wv{get open(){return this._open}constructor(e,t,s){super(),this.peer=e,this.provider=t,this.options=s,this._open=!1,this.metadata=s.metadata}},Hv=class r extends qv{static#e=this.ID_PREFIX="mc_";get type(){return pc.Media}get localStream(){return this._localStream}get remoteStream(){return this._remoteStream}constructor(e,t,s){super(e,t,s),this._localStream=this.options._stream,this.connectionId=this.options.connectionId||r.ID_PREFIX+Qi.randomToken(),this._negotiator=new $v(this),this._localStream&&this._negotiator.startConnection({_stream:this._localStream,originator:!0})}_initializeDataChannel(e){this.dataChannel=e,this.dataChannel.onopen=()=>{be.log(`DC#${this.connectionId} dc connection success`),this.emit("willCloseOnRemote")},this.dataChannel.onclose=()=>{be.log(`DC#${this.connectionId} dc closed for:`,this.peer),this.close()}}addStream(e){be.log("Receiving stream",e),this._remoteStream=e,super.emit("stream",e)}handleMessage(e){let t=e.type,s=e.payload;switch(e.type){case di.Answer:this._negotiator.handleSDP(t,s.sdp),this._open=!0;break;case di.Candidate:this._negotiator.handleCandidate(s.candidate);break;default:be.warn(`Unrecognized message type:${t} from peer:${this.peer}`);break}}answer(e,t={}){if(this._localStream){be.warn("Local stream already exists on this MediaConnection. Are you answering a call twice?");return}this._localStream=e,t&&t.sdpTransform&&(this.options.sdpTransform=t.sdpTransform),this._negotiator.startConnection({...this.options._payload,_stream:e});let s=this.provider._getMessages(this.connectionId);for(let i of s)this.handleMessage(i);this._open=!0}close(){this._negotiator&&(this._negotiator.cleanup(),this._negotiator=null),this._localStream=null,this._remoteStream=null,this.provider&&(this.provider._removeConnection(this),this.provider=null),this.options&&this.options._stream&&(this.options._stream=null),this.open&&(this._open=!1,super.emit("close"))}},HR=class{constructor(e){this._options=e}_buildRequest(e){let t=this._options.secure?"https":"http",{host:s,port:i,path:n,key:o}=this._options,a=new URL(`${t}://${s}:${i}${n}${o}/${e}`);return a.searchParams.set("ts",`${Date.now()}${Math.random()}`),a.searchParams.set("version",n3),fetch(a.href,{referrerPolicy:this._options.referrerPolicy})}async retrieveId(){try{let e=await this._buildRequest("id");if(e.status!==200)throw new Error(`Error. Status:${e.status}`);return e.text()}catch(e){be.error("Error retrieving ID",e);let t="";throw this._options.path==="/"&&this._options.host!==Qi.CLOUD_HOST&&(t=" If you passed in a `path` to your self-hosted PeerServer, you'll also need to pass in that same path when creating a new Peer."),new Error("Could not get an ID from the server."+t)}}async listAllPeers(){try{let e=await this._buildRequest("peers");if(e.status!==200){if(e.status===401){let t="";throw this._options.host===Qi.CLOUD_HOST?t="It looks like you're using the cloud server. You can email team@peerjs.com to enable peer listing for your API key.":t="You need to enable `allow_discovery` on your self-hosted PeerServer to use this feature.",new Error("It doesn't look like you have permission to list peers IDs. "+t)}throw new Error(`Error. Status:${e.status}`)}return e.json()}catch(e){throw be.error("Error retrieving list peers",e),new Error("Could not get list peers from the server."+e)}}},Xv=class r extends qv{static#e=this.ID_PREFIX="dc_";static#t=this.MAX_BUFFERED_AMOUNT=8388608;get type(){return pc.Data}constructor(e,t,s){super(e,t,s),this.connectionId=this.options.connectionId||r.ID_PREFIX+s3(),this.label=this.options.label||this.connectionId,this.reliable=!!this.options.reliable,this._negotiator=new $v(this),this._negotiator.startConnection(this.options._payload||{originator:!0,reliable:this.reliable})}_initializeDataChannel(e){this.dataChannel=e,this.dataChannel.onopen=()=>{be.log(`DC#${this.connectionId} dc connection success`),this._open=!0,this.emit("open")},this.dataChannel.onmessage=t=>{be.log(`DC#${this.connectionId} dc onmessage:`,t.data)},this.dataChannel.onclose=()=>{be.log(`DC#${this.connectionId} dc closed for:`,this.peer),this.close()}}close(e){if(e?.flush){this.send({__peerData:{type:"close"}});return}this._negotiator&&(this._negotiator.cleanup(),this._negotiator=null),this.provider&&(this.provider._removeConnection(this),this.provider=null),this.dataChannel&&(this.dataChannel.onopen=null,this.dataChannel.onmessage=null,this.dataChannel.onclose=null,this.dataChannel=null),this.open&&(this._open=!1,super.emit("close"))}send(e,t=!1){if(!this.open){this.emitError(KR.NotOpenYet,"Connection is not open. You should listen for the `open` event before sending messages.");return}return this._send(e,t)}async handleMessage(e){let t=e.payload;switch(e.type){case di.Answer:await this._negotiator.handleSDP(e.type,t.sdp);break;case di.Candidate:await this._negotiator.handleCandidate(t.candidate);break;default:be.warn("Unrecognized message type:",e.type,"from peer:",this.peer);break}}},zy=class extends Xv{get bufferSize(){return this._bufferSize}_initializeDataChannel(e){super._initializeDataChannel(e),this.dataChannel.binaryType="arraybuffer",this.dataChannel.addEventListener("message",t=>this._handleDataMessage(t))}_bufferedSend(e){(this._buffering||!this._trySend(e))&&(this._buffer.push(e),this._bufferSize=this._buffer.length)}_trySend(e){if(!this.open)return!1;if(this.dataChannel.bufferedAmount>Xv.MAX_BUFFERED_AMOUNT)return this._buffering=!0,setTimeout(()=>{this._buffering=!1,this._tryBuffer()},50),!1;try{this.dataChannel.send(e)}catch(t){return be.error(`DC#:${this.connectionId} Error when sending:`,t),this._buffering=!0,this.close(),!1}return!0}_tryBuffer(){if(!this.open||this._buffer.length===0)return;let e=this._buffer[0];this._trySend(e)&&(this._buffer.shift(),this._bufferSize=this._buffer.length,this._tryBuffer())}close(e){if(e?.flush){this.send({__peerData:{type:"close"}});return}this._buffer=[],this._bufferSize=0,super.close()}constructor(...e){super(...e),this._buffer=[],this._bufferSize=0,this._buffering=!1}},Uy=class extends zy{close(e){super.close(e),this._chunkedData={}}constructor(e,t,s){super(e,t,s),this.chunker=new Gv,this.serialization=jv.Binary,this._chunkedData={}}_handleDataMessage({data:e}){let t=aR(e),s=t.__peerData;if(s){if(s.type==="close"){this.close();return}this._handleChunk(t);return}this.emit("data",t)}_handleChunk(e){let t=e.__peerData,s=this._chunkedData[t]||{data:[],count:0,total:e.total};if(s.data[e.n]=new Uint8Array(e.data),s.count++,this._chunkedData[t]=s,s.total===s.count){delete this._chunkedData[t];let i=U8(s.data);this._handleDataMessage({data:i})}}_send(e,t){let s=cR(e);if(s instanceof Promise)return this._send_blob(s);if(!t&&s.byteLength>this.chunker.chunkedMTU){this._sendChunks(s);return}this._bufferedSend(s)}async _send_blob(e){let t=await e;if(t.byteLength>this.chunker.chunkedMTU){this._sendChunks(t);return}this._bufferedSend(t)}_sendChunks(e){let t=this.chunker.chunk(e);be.log(`DC#${this.connectionId} Try to send ${t.length} chunks...`);for(let s of t)this.send(s,!0)}},XR=class extends zy{_handleDataMessage({data:e}){super.emit("data",e)}_send(e,t){this._bufferedSend(e)}constructor(...e){super(...e),this.serialization=jv.None}},jR=class extends zy{_handleDataMessage({data:e}){let t=this.parse(this.decoder.decode(e)),s=t.__peerData;if(s&&s.type==="close"){this.close();return}this.emit("data",t)}_send(e,t){let s=this.encoder.encode(this.stringify(e));if(s.byteLength>=Qi.chunkedMTU){this.emitError(KR.MessageToBig,"Message too big for JSON channel");return}this._bufferedSend(s)}constructor(...e){super(...e),this.serialization=jv.JSON,this.encoder=new TextEncoder,this.decoder=new TextDecoder,this.stringify=JSON.stringify,this.parse=JSON.parse}};var Gy=class r extends Wv{static#e=this.DEFAULT_KEY="peerjs";get id(){return this._id}get options(){return this._options}get open(){return this._open}get socket(){return this._socket}get connections(){let e=Object.create(null);for(let[t,s]of this._connections)e[t]=s;return e}get destroyed(){return this._destroyed}get disconnected(){return this._disconnected}constructor(e,t){super(),this._serializers={raw:XR,json:jR,binary:Uy,"binary-utf8":Uy,default:Uy},this._id=null,this._lastServerId=null,this._destroyed=!1,this._disconnected=!1,this._open=!1,this._connections=new Map,this._lostMessages=new Map;let s;if(e&&e.constructor==Object?t=e:e&&(s=e.toString()),t={debug:0,host:Qi.CLOUD_HOST,port:Qi.CLOUD_PORT,path:"/",key:r.DEFAULT_KEY,token:Qi.randomToken(),config:Qi.defaultConfig,referrerPolicy:"strict-origin-when-cross-origin",serializers:{},...t},this._options=t,this._serializers={...this._serializers,...this.options.serializers},this._options.host==="/"&&(this._options.host=window.location.hostname),this._options.path&&(this._options.path[0]!=="/"&&(this._options.path="/"+this._options.path),this._options.path[this._options.path.length-1]!=="/"&&(this._options.path+="/")),this._options.secure===void 0&&this._options.host!==Qi.CLOUD_HOST?this._options.secure=Qi.isSecure():this._options.host==Qi.CLOUD_HOST&&(this._options.secure=!0),this._options.logFunction&&be.setLogFunction(this._options.logFunction),be.logLevel=this._options.debug||0,this._api=new HR(t),this._socket=this._createServerConnection(),!Qi.supports.audioVideo&&!Qi.supports.data){this._delayedAbort(hs.BrowserIncompatible,"The current browser does not support WebRTC");return}if(s&&!Qi.validateId(s)){this._delayedAbort(hs.InvalidID,`ID "${s}" is invalid`);return}s?this._initialize(s):this._api.retrieveId().then(i=>this._initialize(i)).catch(i=>this._abort(hs.ServerError,i))}_createServerConnection(){let e=new WR(this._options.secure,this._options.host,this._options.port,this._options.path,this._options.key,this._options.pingInterval);return e.on(dc.Message,t=>{this._handleMessage(t)}),e.on(dc.Error,t=>{this._abort(hs.SocketError,t)}),e.on(dc.Disconnected,()=>{this.disconnected||(this.emitError(hs.Network,"Lost connection to server."),this.disconnect())}),e.on(dc.Close,()=>{this.disconnected||this._abort(hs.SocketClosed,"Underlying socket is already closed.")}),e}_initialize(e){this._id=e,this.socket.start(e,this._options.token)}_handleMessage(e){let t=e.type,s=e.payload,i=e.src;switch(t){case di.Open:this._lastServerId=this.id,this._open=!0,this.emit("open",this.id);break;case di.Error:this._abort(hs.ServerError,s.msg);break;case di.IdTaken:this._abort(hs.UnavailableID,`ID "${this.id}" is taken`);break;case di.InvalidKey:this._abort(hs.InvalidKey,`API KEY "${this._options.key}" is invalid`);break;case di.Leave:be.log(`Received leave message from ${i}`),this._cleanupPeer(i),this._connections.delete(i);break;case di.Expire:this.emitError(hs.PeerUnavailable,`Could not connect to peer ${i}`);break;case di.Offer:{let n=s.connectionId,o=this.getConnection(i,n);if(o&&(o.close(),be.warn(`Offer received for existing Connection ID:${n}`)),s.type===pc.Media){let c=new Hv(i,this,{connectionId:n,_payload:s,metadata:s.metadata});o=c,this._addConnection(i,o),this.emit("call",c)}else if(s.type===pc.Data){let c=new this._serializers[s.serialization](i,this,{connectionId:n,_payload:s,metadata:s.metadata,label:s.label,serialization:s.serialization,reliable:s.reliable});o=c,this._addConnection(i,o),this.emit("connection",c)}else{be.warn(`Received malformed connection type:${s.type}`);return}let a=this._getMessages(n);for(let c of a)o.handleMessage(c);break}default:{if(!s){be.warn(`You received a malformed message from ${i} of type ${t}`);return}let n=s.connectionId,o=this.getConnection(i,n);o&&o.peerConnection?o.handleMessage(e):n?this._storeMessage(n,e):be.warn("You received an unrecognized message:",e);break}}}_storeMessage(e,t){this._lostMessages.has(e)||this._lostMessages.set(e,[]),this._lostMessages.get(e).push(t)}_getMessages(e){let t=this._lostMessages.get(e);return t?(this._lostMessages.delete(e),t):[]}connect(e,t={}){if(t={serialization:"default",...t},this.disconnected){be.warn("You cannot connect to a new Peer because you called .disconnect() on this Peer and ended your connection with the server. You can create a new Peer to reconnect, or call reconnect on this peer if you believe its ID to still be available."),this.emitError(hs.Disconnected,"Cannot connect to new Peer after disconnecting from server.");return}let s=new this._serializers[t.serialization](e,this,t);return this._addConnection(e,s),s}call(e,t,s={}){if(this.disconnected){be.warn("You cannot connect to a new Peer because you called .disconnect() on this Peer and ended your connection with the server. You can create a new Peer to reconnect."),this.emitError(hs.Disconnected,"Cannot connect to new Peer after disconnecting from server.");return}if(!t){be.error("To call a peer, you must provide a stream from your browser's `getUserMedia`.");return}let i=new Hv(e,this,{...s,_stream:t});return this._addConnection(e,i),i}_addConnection(e,t){be.log(`add connection ${t.type}:${t.connectionId} to peerId:${e}`),this._connections.has(e)||this._connections.set(e,[]),this._connections.get(e).push(t)}_removeConnection(e){let t=this._connections.get(e.peer);if(t){let s=t.indexOf(e);s!==-1&&t.splice(s,1)}this._lostMessages.delete(e.connectionId)}getConnection(e,t){let s=this._connections.get(e);if(!s)return null;for(let i of s)if(i.connectionId===t)return i;return null}_delayedAbort(e,t){setTimeout(()=>{this._abort(e,t)},0)}_abort(e,t){be.error("Aborting!"),this.emitError(e,t),this._lastServerId?this.disconnect():this.destroy()}destroy(){this.destroyed||(be.log(`Destroy peer with ID:${this.id}`),this.disconnect(),this._cleanup(),this._destroyed=!0,this.emit("close"))}_cleanup(){for(let e of this._connections.keys())this._cleanupPeer(e),this._connections.delete(e);this.socket.removeAllListeners()}_cleanupPeer(e){let t=this._connections.get(e);if(t)for(let s of t)s.close()}disconnect(){if(this.disconnected)return;let e=this.id;be.log(`Disconnect peer with ID:${e}`),this._disconnected=!0,this._open=!1,this.socket.close(),this._lastServerId=e,this._id=null,this.emit("disconnected",e)}reconnect(){if(this.disconnected&&!this.destroyed)be.log(`Attempting reconnection to server with ID ${this._lastServerId}`),this._disconnected=!1,this._initialize(this._lastServerId);else{if(this.destroyed)throw new Error("This peer cannot reconnect to the server. It has already been destroyed.");if(!this.disconnected&&!this.open)be.error("In a hurry? We're still trying to make the initial connection!");else throw new Error(`Peer ${this.id} cannot reconnect because it is not disconnected from the server!`)}}listAllPeers(e=t=>{}){this._api.listAllPeers().then(t=>e(t)).catch(t=>this._abort(hs.ServerError,t))}};var eN="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",c3=10,eu="plush-shark-v1",QR=`pet.${eu}`,r3=16e3,o3=280;function ZR(r){try{return globalThis.localStorage.getItem(`${QR}.${r}`)}catch{return null}}function $y(r,e){try{e===null?globalThis.localStorage.removeItem(`${QR}.${r}`):globalThis.localStorage.setItem(`${QR}.${r}`,e)}catch{}}function Yv(r){let e=globalThis.crypto.getRandomValues(new Uint8Array(r));return Array.from(e,t=>eN[t&31]).join("")}function ao(r){if(typeof r!="string")return"";let e=r.toUpperCase().replace(/[\s-]+/g,"");return e.length===c3&&[...e].every(t=>eN.includes(t))?e:""}function Kv(r){return r?`${r.slice(0,5)}-${r.slice(5)}`:""}function JR(r){return typeof r=="string"&&r.length===26&&[...r].every(e=>eN.includes(e))}function fc(r){return r!==null&&typeof r=="object"&&Object.getPrototypeOf(r)===Object.prototype}function a3(r){return`${eu}-${r.toLowerCase()}`}function l3({getSnapshot,onSnapshot,onAction,onChat,onStatus,onJoin,peerOptions={}}={}){
-  const PROTO=eu,HANDSHAKE_MS=16e3;
-  let code=ao(ZR("code"))||Yv(c3);$y("code",code);
-  let role="solo",status="idle",partner="",joinTarget="";
-  let peer=null,conn=null,connected=false,destroyed=false,intentional=false;
-  let tPeer,tConn,tRetry,tRejoin,retryN=0,idRetry=0,rejoinN=0;
-  const ICE={iceServers:[
-    {urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"},{urls:"stun:global.stun.twilio.com:3478"},
-    {urls:["turn:eu-0.turn.peerjs.com:3478","turn:us-0.turn.peerjs.com:3478"],username:"peerjs",credential:"peerjsp"}
-  ],sdpSemantics:"unified-plan"};
+    isUnifiedPlanSupported:${this.isUnifiedPlanSupported()}`}constructor(){this.isIOS=typeof navigator<"u"?["iPad","iPhone","iPod"].includes(navigator.platform):!1,this.supportedBrowsers=["firefox","chrome","safari"],this.minFirefoxVersion=59,this.minChromeVersion=72,this.minSafariVersion=605}},V8=r=>!r||/^[A-Za-z0-9]+(?:[ _-][A-Za-z0-9]+)*$/.test(r),s3=()=>Math.random().toString(36).slice(2),t3={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:["turn:eu-0.turn.peerjs.com:3478","turn:us-0.turn.peerjs.com:3478"],username:"peerjs",credential:"peerjsp"}],sdpSemantics:"unified-plan"},zR=class extends Gv{noop(){}blobToArrayBuffer(e,t){let s=new FileReader;return s.onload=function(i){i.target&&t(i.target.result)},s.readAsArrayBuffer(e),s}binaryStringToArrayBuffer(e){let t=new Uint8Array(e.length);for(let s=0;s<e.length;s++)t[s]=e.charCodeAt(s)&255;return t.buffer}isSecure(){return location.protocol==="https:"}constructor(...e){super(...e),this.CLOUD_HOST="0.peerjs.com",this.CLOUD_PORT=443,this.chunkedBrowsers={Chrome:1,chrome:1},this.defaultConfig=t3,this.browser=ky.getBrowser(),this.browserVersion=ky.getVersion(),this.pack=cR,this.unpack=aR,this.supports=(function(){let t={browser:ky.isBrowserSupported(),webRTC:ky.isWebRTCSupported(),audioVideo:!1,data:!1,binaryBlob:!1,reliable:!1};if(!t.webRTC)return t;let s;try{s=new RTCPeerConnection(t3),t.audioVideo=!0;let i;try{i=s.createDataChannel("_PEERJSTEST",{ordered:!0}),t.data=!0,t.reliable=!!i.ordered;try{i.binaryType="blob",t.binaryBlob=!ky.isIOS}catch{}}catch{}finally{i&&i.close()}}catch{}finally{s&&s.close()}return t})(),this.validateId=V8,this.randomToken=s3}},Qi=new zR,z8="PeerJS: ";var GR=class{get logLevel(){return this._logLevel}set logLevel(e){this._logLevel=e}log(...e){this._logLevel>=3&&this._print(3,...e)}warn(...e){this._logLevel>=2&&this._print(2,...e)}error(...e){this._logLevel>=1&&this._print(1,...e)}setLogFunction(e){this._print=e}_print(e,...t){let s=[z8,...t];for(let i in s)s[i]instanceof Error&&(s[i]="("+s[i].name+") "+s[i].message);e>=3?console.log(...s):e>=2?console.warn("WARNING",...s):e>=1&&console.error("ERROR",...s)}constructor(){this._logLevel=0}},be=new GR,YR={},G8=Object.prototype.hasOwnProperty,wi="~";function Vy(){}Object.create&&(Vy.prototype=Object.create(null),new Vy().__proto__||(wi=!1));function $8(r,e,t){this.fn=r,this.context=e,this.once=t||!1}function i3(r,e,t,s,i){if(typeof t!="function")throw new TypeError("The listener must be a function");var n=new $8(t,s||r,i),o=wi?wi+e:e;return r._events[o]?r._events[o].fn?r._events[o]=[r._events[o],n]:r._events[o].push(n):(r._events[o]=n,r._eventsCount++),r}function zv(r,e){--r._eventsCount===0?r._events=new Vy:delete r._events[e]}function pi(){this._events=new Vy,this._eventsCount=0}pi.prototype.eventNames=function(){var e=[],t,s;if(this._eventsCount===0)return e;for(s in t=this._events)G8.call(t,s)&&e.push(wi?s.slice(1):s);return Object.getOwnPropertySymbols?e.concat(Object.getOwnPropertySymbols(t)):e};pi.prototype.listeners=function(e){var t=wi?wi+e:e,s=this._events[t];if(!s)return[];if(s.fn)return[s.fn];for(var i=0,n=s.length,o=new Array(n);i<n;i++)o[i]=s[i].fn;return o};pi.prototype.listenerCount=function(e){var t=wi?wi+e:e,s=this._events[t];return s?s.fn?1:s.length:0};pi.prototype.emit=function(e,t,s,i,n,o){var a=wi?wi+e:e;if(!this._events[a])return!1;var c=this._events[a],l=arguments.length,u,h;if(c.fn){switch(c.once&&this.removeListener(e,c.fn,void 0,!0),l){case 1:return c.fn.call(c.context),!0;case 2:return c.fn.call(c.context,t),!0;case 3:return c.fn.call(c.context,t,s),!0;case 4:return c.fn.call(c.context,t,s,i),!0;case 5:return c.fn.call(c.context,t,s,i,n),!0;case 6:return c.fn.call(c.context,t,s,i,n,o),!0}for(h=1,u=new Array(l-1);h<l;h++)u[h-1]=arguments[h];c.fn.apply(c.context,u)}else{var d=c.length,p;for(h=0;h<d;h++)switch(c[h].once&&this.removeListener(e,c[h].fn,void 0,!0),l){case 1:c[h].fn.call(c[h].context);break;case 2:c[h].fn.call(c[h].context,t);break;case 3:c[h].fn.call(c[h].context,t,s);break;case 4:c[h].fn.call(c[h].context,t,s,i);break;default:if(!u)for(p=1,u=new Array(l-1);p<l;p++)u[p-1]=arguments[p];c[h].fn.apply(c[h].context,u)}}return!0};pi.prototype.on=function(e,t,s){return i3(this,e,t,s,!1)};pi.prototype.once=function(e,t,s){return i3(this,e,t,s,!0)};pi.prototype.removeListener=function(e,t,s,i){var n=wi?wi+e:e;if(!this._events[n])return this;if(!t)return zv(this,n),this;var o=this._events[n];if(o.fn)o.fn===t&&(!i||o.once)&&(!s||o.context===s)&&zv(this,n);else{for(var a=0,c=[],l=o.length;a<l;a++)(o[a].fn!==t||i&&!o[a].once||s&&o[a].context!==s)&&c.push(o[a]);c.length?this._events[n]=c.length===1?c[0]:c:zv(this,n)}return this};pi.prototype.removeAllListeners=function(e){var t;return e?(t=wi?wi+e:e,this._events[t]&&zv(this,t)):(this._events=new Vy,this._eventsCount=0),this};pi.prototype.off=pi.prototype.removeListener;pi.prototype.addListener=pi.prototype.on;pi.prefixed=wi;pi.EventEmitter=pi;YR=pi;var Ql={};Jl(Ql,"ConnectionType",()=>pc);Jl(Ql,"PeerErrorType",()=>hs);Jl(Ql,"BaseConnectionErrorType",()=>$R);Jl(Ql,"DataConnectionErrorType",()=>KR);Jl(Ql,"SerializationType",()=>jv);Jl(Ql,"SocketEventType",()=>dc);Jl(Ql,"ServerMessageType",()=>di);var pc=(function(r){return r.Data="data",r.Media="media",r})({}),hs=(function(r){return r.BrowserIncompatible="browser-incompatible",r.Disconnected="disconnected",r.InvalidID="invalid-id",r.InvalidKey="invalid-key",r.Network="network",r.PeerUnavailable="peer-unavailable",r.SslUnavailable="ssl-unavailable",r.ServerError="server-error",r.SocketError="socket-error",r.SocketClosed="socket-closed",r.UnavailableID="unavailable-id",r.WebRTC="webrtc",r})({}),$R=(function(r){return r.NegotiationFailed="negotiation-failed",r.ConnectionClosed="connection-closed",r})({}),KR=(function(r){return r.NotOpenYet="not-open-yet",r.MessageToBig="message-too-big",r})({}),jv=(function(r){return r.Binary="binary",r.BinaryUTF8="binary-utf8",r.JSON="json",r.None="raw",r})({}),dc=(function(r){return r.Message="message",r.Disconnected="disconnected",r.Error="error",r.Close="close",r})({}),di=(function(r){return r.Heartbeat="HEARTBEAT",r.Candidate="CANDIDATE",r.Offer="OFFER",r.Answer="ANSWER",r.Open="OPEN",r.Error="ERROR",r.IdTaken="ID-TAKEN",r.InvalidKey="INVALID-KEY",r.Leave="LEAVE",r.Expire="EXPIRE",r})({}),n3="1.5.5",WR=class extends YR.EventEmitter{constructor(e,t,s,i,n,o=5e3){super(),this.pingInterval=o,this._disconnected=!0,this._messagesQueue=[];let a=e?"wss://":"ws://";this._baseUrl=a+t+":"+s+i+"peerjs?key="+n}start(e,t){this._id=e;let s=`${this._baseUrl}&id=${e}&token=${t}`;this._socket||!this._disconnected||(this._socket=new WebSocket(s+"&version="+n3),this._disconnected=!1,this._socket.onmessage=i=>{let n;try{n=JSON.parse(i.data),be.log("Server message received:",n)}catch{be.log("Invalid server message",i.data);return}this.emit(dc.Message,n)},this._socket.onclose=i=>{this._disconnected||(be.log("Socket closed.",i),this._cleanup(),this._disconnected=!0,this.emit(dc.Disconnected))},this._socket.onopen=()=>{this._disconnected||(this._sendQueuedMessages(),be.log("Socket open"),this._scheduleHeartbeat())})}_scheduleHeartbeat(){this._wsPingTimer=setTimeout(()=>{this._sendHeartbeat()},this.pingInterval)}_sendHeartbeat(){if(!this._wsOpen()){be.log("Cannot send heartbeat, because socket closed");return}let e=JSON.stringify({type:di.Heartbeat});this._socket.send(e),this._scheduleHeartbeat()}_wsOpen(){return!!this._socket&&this._socket.readyState===1}_sendQueuedMessages(){let e=[...this._messagesQueue];this._messagesQueue=[];for(let t of e)this.send(t)}send(e){if(this._disconnected)return;if(!this._id){this._messagesQueue.push(e);return}if(!e.type){this.emit(dc.Error,"Invalid message");return}if(!this._wsOpen())return;let t=JSON.stringify(e);this._socket.send(t)}close(){this._disconnected||(this._cleanup(),this._disconnected=!0)}_cleanup(){this._socket&&(this._socket.onopen=this._socket.onmessage=this._socket.onclose=null,this._socket.close(),this._socket=void 0),clearTimeout(this._wsPingTimer)}},$v=class{constructor(e){this.connection=e}startConnection(e){let t=this._startPeerConnection();if(this.connection.peerConnection=t,this.connection.type===pc.Media&&e._stream&&this._addTracksToConnection(e._stream,t),e.originator){let s=this.connection,i={ordered:!!e.reliable},n=t.createDataChannel(s.label,i);s._initializeDataChannel(n),this._makeOffer()}else this.handleSDP("OFFER",e.sdp)}_startPeerConnection(){be.log("Creating RTCPeerConnection.");let e=new RTCPeerConnection(this.connection.provider.options.config);return this._setupListeners(e),e}_setupListeners(e){let t=this.connection.peer,s=this.connection.connectionId,i=this.connection.type,n=this.connection.provider;be.log("Listening for ICE candidates."),e.onicecandidate=o=>{!o.candidate||!o.candidate.candidate||(be.log(`Received ICE candidates for ${t}:`,o.candidate),n.socket.send({type:di.Candidate,payload:{candidate:o.candidate,type:i,connectionId:s},dst:t}))},e.oniceconnectionstatechange=()=>{switch(e.iceConnectionState){case"failed":be.log("iceConnectionState is failed, closing connections to "+t),this.connection.emitError($R.NegotiationFailed,"Negotiation of connection to "+t+" failed."),this.connection.close();break;case"closed":be.log("iceConnectionState is closed, closing connections to "+t),this.connection.emitError($R.ConnectionClosed,"Connection to "+t+" closed."),this.connection.close();break;case"disconnected":be.log("iceConnectionState changed to disconnected on the connection with "+t);break;case"completed":e.onicecandidate=()=>{};break}this.connection.emit("iceStateChanged",e.iceConnectionState)},be.log("Listening for data channel"),e.ondatachannel=o=>{be.log("Received data channel");let a=o.channel;n.getConnection(t,s)._initializeDataChannel(a)},be.log("Listening for remote stream"),e.ontrack=o=>{be.log("Received remote stream");let a=o.streams[0],c=n.getConnection(t,s);if(c.type===pc.Media){let l=c;this._addStreamToMediaConnection(a,l)}}}cleanup(){be.log("Cleaning up PeerConnection to "+this.connection.peer);let e=this.connection.peerConnection;if(!e)return;this.connection.peerConnection=null,e.onicecandidate=e.oniceconnectionstatechange=e.ondatachannel=e.ontrack=()=>{};let t=e.signalingState!=="closed",s=!1,i=this.connection.dataChannel;i&&(s=!!i.readyState&&i.readyState!=="closed"),(t||s)&&e.close()}async _makeOffer(){let e=this.connection.peerConnection,t=this.connection.provider;try{let s=await e.createOffer(this.connection.options.constraints);be.log("Created offer."),this.connection.options.sdpTransform&&typeof this.connection.options.sdpTransform=="function"&&(s.sdp=this.connection.options.sdpTransform(s.sdp)||s.sdp);try{await e.setLocalDescription(s),be.log("Set localDescription:",s,`for:${this.connection.peer}`);let i={sdp:s,type:this.connection.type,connectionId:this.connection.connectionId,metadata:this.connection.metadata};if(this.connection.type===pc.Data){let n=this.connection;i={...i,label:n.label,reliable:n.reliable,serialization:n.serialization}}t.socket.send({type:di.Offer,payload:i,dst:this.connection.peer})}catch(i){i!="OperationError: Failed to set local offer sdp: Called in wrong state: kHaveRemoteOffer"&&(t.emitError(hs.WebRTC,i),be.log("Failed to setLocalDescription, ",i))}}catch(s){t.emitError(hs.WebRTC,s),be.log("Failed to createOffer, ",s)}}async _makeAnswer(){let e=this.connection.peerConnection,t=this.connection.provider;try{let s=await e.createAnswer();be.log("Created answer."),this.connection.options.sdpTransform&&typeof this.connection.options.sdpTransform=="function"&&(s.sdp=this.connection.options.sdpTransform(s.sdp)||s.sdp);try{await e.setLocalDescription(s),be.log("Set localDescription:",s,`for:${this.connection.peer}`),t.socket.send({type:di.Answer,payload:{sdp:s,type:this.connection.type,connectionId:this.connection.connectionId},dst:this.connection.peer})}catch(i){t.emitError(hs.WebRTC,i),be.log("Failed to setLocalDescription, ",i)}}catch(s){t.emitError(hs.WebRTC,s),be.log("Failed to create answer, ",s)}}async handleSDP(e,t){t=new RTCSessionDescription(t);let s=this.connection.peerConnection,i=this.connection.provider;be.log("Setting remote description",t);let n=this;try{await s.setRemoteDescription(t),be.log(`Set remoteDescription:${e} for:${this.connection.peer}`),e==="OFFER"&&await n._makeAnswer()}catch(o){i.emitError(hs.WebRTC,o),be.log("Failed to setRemoteDescription, ",o)}}async handleCandidate(e){be.log("handleCandidate:",e);try{await this.connection.peerConnection.addIceCandidate(e),be.log(`Added ICE candidate for:${this.connection.peer}`)}catch(t){this.connection.provider.emitError(hs.WebRTC,t),be.log("Failed to handleCandidate, ",t)}}_addTracksToConnection(e,t){if(be.log(`add tracks from stream ${e.id} to peer connection`),!t.addTrack)return be.error("Your browser does't support RTCPeerConnection#addTrack. Ignored.");e.getTracks().forEach(s=>{t.addTrack(s,e)})}_addStreamToMediaConnection(e,t){be.log(`add stream ${e.id} to media connection ${t.connectionId}`),t.addStream(e)}},Wv=class extends YR.EventEmitter{emitError(e,t){be.error("Error:",t),this.emit("error",new qR(`${e}`,t))}},qR=class extends Error{constructor(e,t){typeof t=="string"?super(t):(super(),Object.assign(this,t)),this.type=e}},qv=class extends Wv{get open(){return this._open}constructor(e,t,s){super(),this.peer=e,this.provider=t,this.options=s,this._open=!1,this.metadata=s.metadata}},Hv=class r extends qv{static#e=this.ID_PREFIX="mc_";get type(){return pc.Media}get localStream(){return this._localStream}get remoteStream(){return this._remoteStream}constructor(e,t,s){super(e,t,s),this._localStream=this.options._stream,this.connectionId=this.options.connectionId||r.ID_PREFIX+Qi.randomToken(),this._negotiator=new $v(this),this._localStream&&this._negotiator.startConnection({_stream:this._localStream,originator:!0})}_initializeDataChannel(e){this.dataChannel=e,this.dataChannel.onopen=()=>{be.log(`DC#${this.connectionId} dc connection success`),this.emit("willCloseOnRemote")},this.dataChannel.onclose=()=>{be.log(`DC#${this.connectionId} dc closed for:`,this.peer),this.close()}}addStream(e){be.log("Receiving stream",e),this._remoteStream=e,super.emit("stream",e)}handleMessage(e){let t=e.type,s=e.payload;switch(e.type){case di.Answer:this._negotiator.handleSDP(t,s.sdp),this._open=!0;break;case di.Candidate:this._negotiator.handleCandidate(s.candidate);break;default:be.warn(`Unrecognized message type:${t} from peer:${this.peer}`);break}}answer(e,t={}){if(this._localStream){be.warn("Local stream already exists on this MediaConnection. Are you answering a call twice?");return}this._localStream=e,t&&t.sdpTransform&&(this.options.sdpTransform=t.sdpTransform),this._negotiator.startConnection({...this.options._payload,_stream:e});let s=this.provider._getMessages(this.connectionId);for(let i of s)this.handleMessage(i);this._open=!0}close(){this._negotiator&&(this._negotiator.cleanup(),this._negotiator=null),this._localStream=null,this._remoteStream=null,this.provider&&(this.provider._removeConnection(this),this.provider=null),this.options&&this.options._stream&&(this.options._stream=null),this.open&&(this._open=!1,super.emit("close"))}},HR=class{constructor(e){this._options=e}_buildRequest(e){let t=this._options.secure?"https":"http",{host:s,port:i,path:n,key:o}=this._options,a=new URL(`${t}://${s}:${i}${n}${o}/${e}`);return a.searchParams.set("ts",`${Date.now()}${Math.random()}`),a.searchParams.set("version",n3),fetch(a.href,{referrerPolicy:this._options.referrerPolicy})}async retrieveId(){try{let e=await this._buildRequest("id");if(e.status!==200)throw new Error(`Error. Status:${e.status}`);return e.text()}catch(e){be.error("Error retrieving ID",e);let t="";throw this._options.path==="/"&&this._options.host!==Qi.CLOUD_HOST&&(t=" If you passed in a `path` to your self-hosted PeerServer, you'll also need to pass in that same path when creating a new Peer."),new Error("Could not get an ID from the server."+t)}}async listAllPeers(){try{let e=await this._buildRequest("peers");if(e.status!==200){if(e.status===401){let t="";throw this._options.host===Qi.CLOUD_HOST?t="It looks like you're using the cloud server. You can email team@peerjs.com to enable peer listing for your API key.":t="You need to enable `allow_discovery` on your self-hosted PeerServer to use this feature.",new Error("It doesn't look like you have permission to list peers IDs. "+t)}throw new Error(`Error. Status:${e.status}`)}return e.json()}catch(e){throw be.error("Error retrieving list peers",e),new Error("Could not get list peers from the server."+e)}}},Xv=class r extends qv{static#e=this.ID_PREFIX="dc_";static#t=this.MAX_BUFFERED_AMOUNT=8388608;get type(){return pc.Data}constructor(e,t,s){super(e,t,s),this.connectionId=this.options.connectionId||r.ID_PREFIX+s3(),this.label=this.options.label||this.connectionId,this.reliable=!!this.options.reliable,this._negotiator=new $v(this),this._negotiator.startConnection(this.options._payload||{originator:!0,reliable:this.reliable})}_initializeDataChannel(e){this.dataChannel=e,this.dataChannel.onopen=()=>{be.log(`DC#${this.connectionId} dc connection success`),this._open=!0,this.emit("open")},this.dataChannel.onmessage=t=>{be.log(`DC#${this.connectionId} dc onmessage:`,t.data)},this.dataChannel.onclose=()=>{be.log(`DC#${this.connectionId} dc closed for:`,this.peer),this.close()}}close(e){if(e?.flush){this.send({__peerData:{type:"close"}});return}this._negotiator&&(this._negotiator.cleanup(),this._negotiator=null),this.provider&&(this.provider._removeConnection(this),this.provider=null),this.dataChannel&&(this.dataChannel.onopen=null,this.dataChannel.onmessage=null,this.dataChannel.onclose=null,this.dataChannel=null),this.open&&(this._open=!1,super.emit("close"))}send(e,t=!1){if(!this.open){this.emitError(KR.NotOpenYet,"Connection is not open. You should listen for the `open` event before sending messages.");return}return this._send(e,t)}async handleMessage(e){let t=e.payload;switch(e.type){case di.Answer:await this._negotiator.handleSDP(e.type,t.sdp);break;case di.Candidate:await this._negotiator.handleCandidate(t.candidate);break;default:be.warn("Unrecognized message type:",e.type,"from peer:",this.peer);break}}},zy=class extends Xv{get bufferSize(){return this._bufferSize}_initializeDataChannel(e){super._initializeDataChannel(e),this.dataChannel.binaryType="arraybuffer",this.dataChannel.addEventListener("message",t=>this._handleDataMessage(t))}_bufferedSend(e){(this._buffering||!this._trySend(e))&&(this._buffer.push(e),this._bufferSize=this._buffer.length)}_trySend(e){if(!this.open)return!1;if(this.dataChannel.bufferedAmount>Xv.MAX_BUFFERED_AMOUNT)return this._buffering=!0,setTimeout(()=>{this._buffering=!1,this._tryBuffer()},50),!1;try{this.dataChannel.send(e)}catch(t){return be.error(`DC#:${this.connectionId} Error when sending:`,t),this._buffering=!0,this.close(),!1}return!0}_tryBuffer(){if(!this.open||this._buffer.length===0)return;let e=this._buffer[0];this._trySend(e)&&(this._buffer.shift(),this._bufferSize=this._buffer.length,this._tryBuffer())}close(e){if(e?.flush){this.send({__peerData:{type:"close"}});return}this._buffer=[],this._bufferSize=0,super.close()}constructor(...e){super(...e),this._buffer=[],this._bufferSize=0,this._buffering=!1}},Uy=class extends zy{close(e){super.close(e),this._chunkedData={}}constructor(e,t,s){super(e,t,s),this.chunker=new Gv,this.serialization=jv.Binary,this._chunkedData={}}_handleDataMessage({data:e}){let t=aR(e),s=t.__peerData;if(s){if(s.type==="close"){this.close();return}this._handleChunk(t);return}this.emit("data",t)}_handleChunk(e){let t=e.__peerData,s=this._chunkedData[t]||{data:[],count:0,total:e.total};if(s.data[e.n]=new Uint8Array(e.data),s.count++,this._chunkedData[t]=s,s.total===s.count){delete this._chunkedData[t];let i=U8(s.data);this._handleDataMessage({data:i})}}_send(e,t){let s=cR(e);if(s instanceof Promise)return this._send_blob(s);if(!t&&s.byteLength>this.chunker.chunkedMTU){this._sendChunks(s);return}this._bufferedSend(s)}async _send_blob(e){let t=await e;if(t.byteLength>this.chunker.chunkedMTU){this._sendChunks(t);return}this._bufferedSend(t)}_sendChunks(e){let t=this.chunker.chunk(e);be.log(`DC#${this.connectionId} Try to send ${t.length} chunks...`);for(let s of t)this.send(s,!0)}},XR=class extends zy{_handleDataMessage({data:e}){super.emit("data",e)}_send(e,t){this._bufferedSend(e)}constructor(...e){super(...e),this.serialization=jv.None}},jR=class extends zy{_handleDataMessage({data:e}){let t=this.parse(this.decoder.decode(e)),s=t.__peerData;if(s&&s.type==="close"){this.close();return}this.emit("data",t)}_send(e,t){let s=this.encoder.encode(this.stringify(e));if(s.byteLength>=Qi.chunkedMTU){this.emitError(KR.MessageToBig,"Message too big for JSON channel");return}this._bufferedSend(s)}constructor(...e){super(...e),this.serialization=jv.JSON,this.encoder=new TextEncoder,this.decoder=new TextDecoder,this.stringify=JSON.stringify,this.parse=JSON.parse}};var Gy=class r extends Wv{static#e=this.DEFAULT_KEY="peerjs";get id(){return this._id}get options(){return this._options}get open(){return this._open}get socket(){return this._socket}get connections(){let e=Object.create(null);for(let[t,s]of this._connections)e[t]=s;return e}get destroyed(){return this._destroyed}get disconnected(){return this._disconnected}constructor(e,t){super(),this._serializers={raw:XR,json:jR,binary:Uy,"binary-utf8":Uy,default:Uy},this._id=null,this._lastServerId=null,this._destroyed=!1,this._disconnected=!1,this._open=!1,this._connections=new Map,this._lostMessages=new Map;let s;if(e&&e.constructor==Object?t=e:e&&(s=e.toString()),t={debug:0,host:Qi.CLOUD_HOST,port:Qi.CLOUD_PORT,path:"/",key:r.DEFAULT_KEY,token:Qi.randomToken(),config:Qi.defaultConfig,referrerPolicy:"strict-origin-when-cross-origin",serializers:{},...t},this._options=t,this._serializers={...this._serializers,...this.options.serializers},this._options.host==="/"&&(this._options.host=window.location.hostname),this._options.path&&(this._options.path[0]!=="/"&&(this._options.path="/"+this._options.path),this._options.path[this._options.path.length-1]!=="/"&&(this._options.path+="/")),this._options.secure===void 0&&this._options.host!==Qi.CLOUD_HOST?this._options.secure=Qi.isSecure():this._options.host==Qi.CLOUD_HOST&&(this._options.secure=!0),this._options.logFunction&&be.setLogFunction(this._options.logFunction),be.logLevel=this._options.debug||0,this._api=new HR(t),this._socket=this._createServerConnection(),!Qi.supports.audioVideo&&!Qi.supports.data){this._delayedAbort(hs.BrowserIncompatible,"The current browser does not support WebRTC");return}if(s&&!Qi.validateId(s)){this._delayedAbort(hs.InvalidID,`ID "${s}" is invalid`);return}s?this._initialize(s):this._api.retrieveId().then(i=>this._initialize(i)).catch(i=>this._abort(hs.ServerError,i))}_createServerConnection(){let e=new WR(this._options.secure,this._options.host,this._options.port,this._options.path,this._options.key,this._options.pingInterval);return e.on(dc.Message,t=>{this._handleMessage(t)}),e.on(dc.Error,t=>{this._abort(hs.SocketError,t)}),e.on(dc.Disconnected,()=>{this.disconnected||(this.emitError(hs.Network,"Lost connection to server."),this.disconnect())}),e.on(dc.Close,()=>{this.disconnected||this._abort(hs.SocketClosed,"Underlying socket is already closed.")}),e}_initialize(e){this._id=e,this.socket.start(e,this._options.token)}_handleMessage(e){let t=e.type,s=e.payload,i=e.src;switch(t){case di.Open:this._lastServerId=this.id,this._open=!0,this.emit("open",this.id);break;case di.Error:this._abort(hs.ServerError,s.msg);break;case di.IdTaken:this._abort(hs.UnavailableID,`ID "${this.id}" is taken`);break;case di.InvalidKey:this._abort(hs.InvalidKey,`API KEY "${this._options.key}" is invalid`);break;case di.Leave:be.log(`Received leave message from ${i}`),this._cleanupPeer(i),this._connections.delete(i);break;case di.Expire:this.emitError(hs.PeerUnavailable,`Could not connect to peer ${i}`);break;case di.Offer:{let n=s.connectionId,o=this.getConnection(i,n);if(o&&(o.close(),be.warn(`Offer received for existing Connection ID:${n}`)),s.type===pc.Media){let c=new Hv(i,this,{connectionId:n,_payload:s,metadata:s.metadata});o=c,this._addConnection(i,o),this.emit("call",c)}else if(s.type===pc.Data){let c=new this._serializers[s.serialization](i,this,{connectionId:n,_payload:s,metadata:s.metadata,label:s.label,serialization:s.serialization,reliable:s.reliable});o=c,this._addConnection(i,o),this.emit("connection",c)}else{be.warn(`Received malformed connection type:${s.type}`);return}let a=this._getMessages(n);for(let c of a)o.handleMessage(c);break}default:{if(!s){be.warn(`You received a malformed message from ${i} of type ${t}`);return}let n=s.connectionId,o=this.getConnection(i,n);o&&o.peerConnection?o.handleMessage(e):n?this._storeMessage(n,e):be.warn("You received an unrecognized message:",e);break}}}_storeMessage(e,t){this._lostMessages.has(e)||this._lostMessages.set(e,[]),this._lostMessages.get(e).push(t)}_getMessages(e){let t=this._lostMessages.get(e);return t?(this._lostMessages.delete(e),t):[]}connect(e,t={}){if(t={serialization:"default",...t},this.disconnected){be.warn("You cannot connect to a new Peer because you called .disconnect() on this Peer and ended your connection with the server. You can create a new Peer to reconnect, or call reconnect on this peer if you believe its ID to still be available."),this.emitError(hs.Disconnected,"Cannot connect to new Peer after disconnecting from server.");return}let s=new this._serializers[t.serialization](e,this,t);return this._addConnection(e,s),s}call(e,t,s={}){if(this.disconnected){be.warn("You cannot connect to a new Peer because you called .disconnect() on this Peer and ended your connection with the server. You can create a new Peer to reconnect."),this.emitError(hs.Disconnected,"Cannot connect to new Peer after disconnecting from server.");return}if(!t){be.error("To call a peer, you must provide a stream from your browser's `getUserMedia`.");return}let i=new Hv(e,this,{...s,_stream:t});return this._addConnection(e,i),i}_addConnection(e,t){be.log(`add connection ${t.type}:${t.connectionId} to peerId:${e}`),this._connections.has(e)||this._connections.set(e,[]),this._connections.get(e).push(t)}_removeConnection(e){let t=this._connections.get(e.peer);if(t){let s=t.indexOf(e);s!==-1&&t.splice(s,1)}this._lostMessages.delete(e.connectionId)}getConnection(e,t){let s=this._connections.get(e);if(!s)return null;for(let i of s)if(i.connectionId===t)return i;return null}_delayedAbort(e,t){setTimeout(()=>{this._abort(e,t)},0)}_abort(e,t){be.error("Aborting!"),this.emitError(e,t),this._lastServerId?this.disconnect():this.destroy()}destroy(){this.destroyed||(be.log(`Destroy peer with ID:${this.id}`),this.disconnect(),this._cleanup(),this._destroyed=!0,this.emit("close"))}_cleanup(){for(let e of this._connections.keys())this._cleanupPeer(e),this._connections.delete(e);this.socket.removeAllListeners()}_cleanupPeer(e){let t=this._connections.get(e);if(t)for(let s of t)s.close()}disconnect(){if(this.disconnected)return;let e=this.id;be.log(`Disconnect peer with ID:${e}`),this._disconnected=!0,this._open=!1,this.socket.close(),this._lastServerId=e,this._id=null,this.emit("disconnected",e)}reconnect(){if(this.disconnected&&!this.destroyed)be.log(`Attempting reconnection to server with ID ${this._lastServerId}`),this._disconnected=!1,this._initialize(this._lastServerId);else{if(this.destroyed)throw new Error("This peer cannot reconnect to the server. It has already been destroyed.");if(!this.disconnected&&!this.open)be.error("In a hurry? We're still trying to make the initial connection!");else throw new Error(`Peer ${this.id} cannot reconnect because it is not disconnected from the server!`)}}listAllPeers(e=t=>{}){this._api.listAllPeers().then(t=>e(t)).catch(t=>this._abort(hs.ServerError,t))}};const eN = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", c3 = 10, o3 = 280;
+function Yv(size) {
+  const bytes = globalThis.crypto.getRandomValues(new Uint8Array(size));
+  return Array.from(bytes, byte => eN[byte & 31]).join("");
+}
+function ao(value) {
+  if (typeof value !== "string") return "";
+  const code = value.toUpperCase().replace(/[\s-]+/g, "");
+  return code.length === c3 && [...code].every(character => eN.includes(character)) ? code : "";
+}
+function Kv(code) { return code ? code.slice(0, 5) + "-" + code.slice(5) : ""; }
+function JR(value) { return typeof value === "string" && value.length === 26 && [...value].every(character => eN.includes(character)); }
+const PS_PAIR_PROTOCOL = "plush-shark-care-v2";
+const PS_CARE_TYPES = new Set(["eat", "joy", "rest"]);
+const PS_PENDING_LIMIT = 96;
+const PS_ICE = {
+  iceServers: [
+    { urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302", "stun:global.stun.twilio.com:3478"] },
+    { urls: ["turn:eu-0.turn.peerjs.com:3478", "turn:us-0.turn.peerjs.com:3478"], username: "peerjs", credential: "peerjsp" }
+  ],
+  sdpSemantics: "unified-plan"
+};
 
-  function emit(st,msg){
-    status=st;
-    onStatus?.({role,status,message:msg,code:Kv(code),partnerCode:Kv(partner||joinTarget)});
-  }
-  const idleMsg=()=>peer?.open?"Tu código está activo. Dale el tuyo a tu pareja o escribe el suyo.":"Conectando con el servicio de enlace…";
-  function send(c,type,extra={}){
-    if(!c?.open)return false;
-    try{const r=c.send({protocol:PROTO,type,...extra});r?.catch&&r.catch(()=>{});return true}catch{return false}
-  }
-  const peerCode=id=>typeof id==="string"?id.slice(-c3).toUpperCase():"";
+function PS_careNumber(value) {
+  return Number.isSafeInteger(value) && value >= 0 ? value : 0;
+}
 
-  /* ---------- servicio de enlace (siempre activo) ---------- */
-  function stopPeer(){
-    clearTimeout(tPeer);const p=peer;peer=null;
-    try{p?.destroy()}catch{}
-  }
-  function restart(msg,delay){
-    if(destroyed)return;
-    clearTimeout(tRetry);
-    const d=delay??Math.min(1e3*2**retryN,12e3);retryN+=1;
-    if(msg&&!connected)emit("reconnecting",msg);
-    tRetry=setTimeout(()=>{tRetry=void 0;if(!destroyed)startPeer()},d);
-  }
-  function startPeer(){
-    if(destroyed)return;
-    stopPeer();
-    let p;
-    try{
-      const Ctor=globalThis.__PS_PEER_CTOR||Gy;
-      p=new Ctor(a3(code),{debug:0,config:ICE,...peerOptions});
-    }catch{emit("error","Este navegador no permite conexiones directas (WebRTC).");return}
-    peer=p;
-    tPeer=setTimeout(()=>{if(peer===p&&!p.open)restart("El servicio de enlace tarda en responder. Reintentando…")},15e3);
-    p.on("open",()=>{
-      if(peer!==p)return;
-      clearTimeout(tPeer);retryN=0;idRetry=0;
-      if(!connected&&!joinTarget)emit("idle",idleMsg());
-      if(joinTarget&&!conn&&!connected)openConn();
-    });
-    p.on("connection",c=>{if(peer===p)incoming(c)});
-    p.on("disconnected",()=>{
-      if(peer!==p||destroyed)return;
-      try{p.reconnect()}catch{restart()}
-    });
-    p.on("close",()=>{if(peer===p&&!destroyed)restart()});
-    p.on("error",err=>{
-      if(peer!==p)return;
-      const t=err?.type;
-      if(t==="unavailable-id"){
-        idRetry+=1;
-        if(idRetry>10){emit("error","Tu código sigue ocupado por una sesión anterior. Pulsa «Cambiar mi código» o espera un minuto.");return}
-        restart(`Recuperando tu código… (intento ${idRetry})`,5e3);return;
-      }
-      if(t==="peer-unavailable"){failJoin("No encontramos ese código. Revisa que esté bien escrito y que tu pareja tenga la página abierta.");return}
-      if(["network","server-error","socket-error","socket-closed"].includes(t)){restart("Sin conexión con el servicio de enlace. Reintentando…");return}
-      if(t==="browser-incompatible"||t==="webrtc"){emit("error","Este navegador no permite conexiones directas (WebRTC).");return}
-    });
-  }
+function PS_careAction(value) {
+  if (!value || !PS_CARE_TYPES.has(value.type) || !PS_careNumber(value.seq) || !Number.isFinite(value.at)) return null;
+  return { seq: value.seq, type: value.type, at: value.at, points: co(value.points, 5), extra: value.type === "eat" && value.extra === true };
+}
 
-  /* ---------- conexión de datos ---------- */
-  function dropConn(){
-    clearTimeout(tConn);
-    const c=conn;conn=null;connected=false;
-    try{c?.close()}catch{}
-  }
-  function attach(c,dir){
-    conn=c;connected=false;
-    clearTimeout(tConn);
-    tConn=setTimeout(()=>{if(conn===c&&!connected)handshakeFailed("El vínculo tardó demasiado en responder.")},HANDSHAKE_MS);
-    c.on("data",d=>onData(c,d));
-    c.on("close",()=>onClose(c));
-    c.on("error",()=>onClose(c,"Hubo un problema con la conexión directa."));
-    if(dir==="out"){
-      const hello=()=>send(c,"hello",{code,hasPet:!!getSnapshot?.()});
-      c.open?hello():c.on("open",hello);
-    }
-  }
-  function reject(c,message){
-    const go=()=>{send(c,"reject",{message});setTimeout(()=>{try{c.close()}catch{}},300)};
-    c.open?go():c.on("open",go);
-  }
-  function incoming(c){
-    if(c.metadata?.protocol!==PROTO){try{c.close()}catch{}return}
-    const theirs=peerCode(c.peer);
-    if(connected&&conn){reject(c,"Este tiburón ya está compartido con otra persona.");return}
-    if(conn&&!connected){
-      /* los dos se buscaron a la vez: gana el código menor */
-      if(joinTarget&&theirs===joinTarget){
-        if(code<theirs){reject(c,"");return}
-        dropConn();
-      }else{reject(c,"Estoy conectando con otra persona. Inténtalo en unos segundos.");return}
-    }
-    attach(c,"in");
-  }
-  function link(theirCode){
-    clearTimeout(tConn);clearTimeout(tRejoin);
-    const again=partner===theirCode&&rejoinN>0;
-    connected=true;partner=theirCode;rejoinN=0;
-    emit("connected",again?"Vínculo recuperado.":"¡Ya cuidan al tiburón juntos!");
-    onJoin?.({role,partnerCode:Kv(partner),reconnected:again});
-  }
-  function onData(c,d){
-    if(c!==conn||!d||typeof d!=="object"||d.protocol!==PROTO)return;
-    const t=d.type;
-    if(!connected){
-      if(t==="hello"){
-        const theirs=ao(d.code);
-        if(!theirs||theirs===code){reject(c,"La invitación recibida no es válida.");return}
-        const mine=getSnapshot?.();
-        if(mine&&typeof mine==="object"){role="host";send(c,"welcome",{code,role:"guest",snapshot:mine});link(theirs)}
-        else if(d.hasPet){role="guest";send(c,"welcome",{code,role:"host"});link(theirs)}
-        else reject(c,"Ninguno de los dos tiene un huevo todavía. Adopten uno y vuelvan a intentarlo.");
-      }else if(t==="welcome"){
-        const theirs=ao(d.code);
-        if(theirs!==joinTarget){failJoin("El enlace no devolvió una partida válida.");return}
-        if(d.role==="guest"){
-          role="guest";
-          if(d.snapshot&&typeof d.snapshot==="object")onSnapshot?.(d.snapshot);
-          link(theirs);
-        }else{
-          role="host";link(theirs);
-          const s=getSnapshot?.();if(s)send(c,"snapshot",{snapshot:s});
-        }
-      }else if(t==="reject"){
-        failJoin(typeof d.message==="string"&&d.message?d.message.slice(0,160):"La invitación fue rechazada.");
-      }
-      return;
-    }
-    if(t==="snapshot"&&role==="guest"&&d.snapshot&&typeof d.snapshot==="object")onSnapshot?.(d.snapshot);
-    else if(t==="action"&&role==="host"&&d.action&&typeof d.action==="object"){
-      const r=onAction?.(d.action);if(r&&typeof r==="object")send(c,"snapshot",{snapshot:r});
-    }else if(t==="chat"&&typeof d.text==="string"){
-      const text=d.text.trim().slice(0,o3);
-      if(text)onChat?.({from:"partner",text,at:Date.now(),id:Yv(12)});
-    }else if(t==="bye"){
-      joinTarget="";intentional=true;onClose(c,"La otra persona salió del vínculo.");
-    }
-  }
-  function onClose(c,msg){
-    if(c!==conn)return;
-    clearTimeout(tConn);
-    const was=connected;conn=null;connected=false;role="solo";
-    if(joinTarget&&!intentional&&!destroyed){
-      partner=joinTarget;emit("reconnecting",was?"La otra persona se desconectó. Intentando volver a enlazar…":(msg||"No se pudo enlazar. Reintentando…"));
-      scheduleRejoin();
-    }else{
-      intentional=false;
-      if(was)partner="";
-      emit("idle",`${msg||"La otra persona se desconectó."} ${peer?.open?"Tu código sigue activo.":""}`.trim());
-    }
-  }
-  function scheduleRejoin(){
-    clearTimeout(tRejoin);
-    if(rejoinN>=8){joinTarget="";rejoinN=0;emit("error","No logramos volver a enlazar. Comprueba que ambos tengan la página abierta e inténtalo otra vez.");return}
-    const d=Math.min(1500*2**rejoinN,12e3);rejoinN+=1;
-    tRejoin=setTimeout(()=>{if(joinTarget&&!conn&&!destroyed){peer?.open?openConn():(peer?null:startPeer())}},d);
-  }
-  function handshakeFailed(msg){
-    if(joinTarget&&!intentional){const c=conn;conn=null;connected=false;try{c?.close()}catch{}emit("reconnecting",msg+" Reintentando…");scheduleRejoin()}
-    else{dropConn();emit("idle",msg)}
-  }
-  function failJoin(msg){
-    dropConn();joinTarget="";partner="";role="solo";rejoinN=0;clearTimeout(tRejoin);
-    emit("error",msg);
-  }
-  function openConn(){
-    if(!joinTarget||conn||!peer?.open)return;
-    try{
-      attach(peer.connect(a3(joinTarget),{label:PROTO,metadata:{protocol:PROTO},serialization:"json",reliable:true}),"out");
-    }catch{failJoin("No se pudo abrir el vínculo desde este navegador.")}
-  }
-
-  /* ---------- API ---------- */
-  function join(input){
-    if(destroyed)return false;
-    const target=ao(input);
-    if(!target){emit("error","Escribe los 10 caracteres del código de tu pareja.");return false}
-    if(target===code){emit("error","Ese es tu propio código. Escribe el de tu pareja. (Para probar solo, ábrelo en otro navegador o en una ventana privada.)");return false}
-    if(connected&&partner===target)return true;
-    intentional=false;dropConn();role="solo";joinTarget=target;rejoinN=0;
-    emit("connecting","Buscando a tu pareja…");
-    if(peer?.open)openConn();else if(!peer)startPeer();
-    return true;
-  }
-  function broadcast(s){return role==="host"&&connected&&!!s&&typeof s==="object"&&send(conn,"snapshot",{snapshot:s})}
-  function sendAction(a){return role==="guest"&&connected&&!!a&&typeof a==="object"&&send(conn,"action",{action:a})}
-  function sendChat(text){
-    const t=typeof text==="string"?text.trim().slice(0,o3):"";
-    if(!t||!connected||!send(conn,"chat",{text:t}))return false;
-    onChat?.({from:"me",text:t,at:Date.now(),id:Yv(12)});return true;
-  }
-  function disconnect(){
-    if(destroyed)return;
-    if(connected)send(conn,"bye");
-    const c=conn;conn=null;connected=false;joinTarget="";partner="";role="solo";rejoinN=0;intentional=false;
-    clearTimeout(tRejoin);clearTimeout(tConn);
-    setTimeout(()=>{try{c?.close()}catch{}},250);
-    emit("idle","Volviste al modo individual. Tu código sigue activo.");
-  }
-  function regenerate(){
-    if(destroyed)return;
-    disconnect();code=Yv(c3);$y("code",code);idRetry=0;retryN=0;
-    emit("connecting","Creando tu código nuevo…");startPeer();
-  }
-  function destroy(){destroyed=true;clearTimeout(tRetry);clearTimeout(tRejoin);dropConn();stopPeer()}
-
-  window.addEventListener("online",()=>{if(!destroyed&&!peer?.open)restart(null,300)});
-  document.addEventListener("visibilitychange",()=>{
-    if(destroyed||document.hidden)return;
-    if(peer&&peer.disconnected&&!peer.destroyed){try{peer.reconnect()}catch{restart()}}
-    else if(!peer)startPeer();
-  });
-  emit("connecting","Conectando con el servicio de enlace…");
-  startPeer();
-  return{
-    get code(){return Kv(code)},
-    get link(){return`${location.origin&&location.origin!=="null"?location.origin+location.pathname:location.href.split("#")[0]}#pareja=${Kv(code)}`},
-    host:()=>true,join,broadcast,sendAction,sendChat,disconnect,regenerate,destroy
+function PS_petSnapshot(value) {
+  if (!f3(value?.variant)) return null;
+  const pet = W8(value.pet, Date.now());
+  if (!pet) return null;
+  // Keep the owner's timestamps intact so a reconnect never starts a new incubation.
+  pet.hatchAt = Math.max(0, value.pet.hatchAt);
+  pet.fedAt = Number.isFinite(value.pet.fedAt) ? Math.max(0, value.pet.fedAt) : 0;
+  return {
+    variant: value.variant,
+    pet,
+    palette: typeof value.palette === "string" && Object.hasOwn(Jv, value.palette) ? value.palette : "natural",
+    accessory: typeof value.accessory === "string" && Object.hasOwn(Zv, value.accessory) &&
+      Zv[value.accessory].kind === "acc" ? value.accessory : null
   };
 }
+
+function PS_loadGame() {
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem(d3)); } catch {}
+  const game = sN(saved);
+  const links = {};
+  for (const [code, value] of Object.entries(saved?.care?.links ?? {})) {
+    if (ao(code) !== code || !code || !value || !["host", "guest"].includes(value.role)) continue;
+    const token = JR(value.token) ? value.token : "";
+    const snapshot = value.role === "guest" ? PS_petSnapshot(value.snapshot) : null;
+    const variant = value.role === "host" ? value.variant : snapshot?.variant ?? null;
+    if (value.role === "host" && (!f3(variant) || !game.pets[variant]) || value.role === "guest" && !token) continue;
+    const ack = PS_careNumber(value.ack);
+    const queue = [];
+    if (value.role === "guest" && Array.isArray(value.queue)) {
+      for (const raw of value.queue.slice(0, PS_PENDING_LIMIT)) {
+        const action = PS_careAction(raw);
+        if (action?.seq === ack + queue.length + 1) queue.push(action);
+      }
+    }
+    const messages = Array.isArray(value.messages) ? value.messages.slice(-80)
+      .filter(message => typeof message?.text === "string" && ["me", "partner"].includes(message.from))
+      .map(({ from, text }) => ({ from, text: text.slice(0, o3) })) : [];
+    links[code] = { role: value.role, variant, token, snapshot, ack, queue, messages, left: value.left === true, contacted: value.contacted === true };
+  }
+  const view = typeof saved?.care?.view === "string" ? saved.care.view : "";
+  return { ...game, care: { links, view: links[view]?.snapshot && !links[view].left ? view : "" } };
+}
+
+function PS_linkRecord(role, { variant = null, token = "" } = {}) {
+  return { role, variant, token, snapshot: null, ack: 0, queue: [], messages: [], left: false, contacted: false };
+}
+
+function PS_storeGame(game, requireStorage = false) {
+  const saved = m3(game);
+  ne("storage-message").textContent = saved ? "" : "El navegador bloqueó el guardado local.";
+  if (saved || !requireStorage) lo = game;
+  return saved || !requireStorage;
+}
+
+function PS_storeLink(code, record, { game = lo, view = lo.care.view } = {}) {
+  const links = { ...game.care.links };
+  if (record) links[code] = record;
+  else delete links[code];
+  if (view && (!links[view]?.snapshot || links[view].left)) view = "";
+  return PS_storeGame({ ...game, care: { links, view } }, true);
+}
+
+function PS_snapshotFor(record) {
+  return {
+    variant: record.variant,
+    pet: lo.pets[record.variant],
+    palette: PS_palFor(record.variant),
+    accessory: lo.equipped,
+    ack: record.ack
+  };
+}
+
+function PS_acceptSnapshot(code, record, state) {
+  const snapshot = PS_petSnapshot(state);
+  const ack = PS_careNumber(state?.ack);
+  if (!snapshot || record.variant && snapshot.variant !== record.variant ||
+      ack < record.ack || ack > record.ack + record.queue.length) return false;
+  return PS_storeLink(code, {
+    ...record, snapshot, variant: snapshot.variant, ack, queue: record.queue.filter(action => action.seq > ack)
+  }, { view: record.variant ? lo.care.view : code });
+}
+
+function PS_acceptCare(code, record, batch) {
+  if (!Array.isArray(batch) || batch.length > PS_PENDING_LIMIT) return false;
+  let ack = record.ack;
+  let game = lo;
+  for (const value of batch) {
+    const action = PS_careAction(value);
+    if (!action || action.seq > ack + 1) break;
+    if (action.seq <= ack) continue;
+    const own = { ...game, active: record.variant, extras: Number(action.extra) };
+    const next = g3(own, action, Date.now(), true);
+    if (next !== own) game = { ...game, pets: next.pets, updated: next.updated };
+    ack = action.seq;
+  }
+  return ack !== record.ack && PS_storeLink(code, { ...record, ack }, { game });
+}
+
+function PS_peerId(code) { return PS_PAIR_PROTOCOL + "-" + code.toLowerCase(); }
+
+function PS_connectCare(code) {
+  const current = () => lo.care.links[code];
+  let peer, conn, handshakeTimer, peerTimer, retryTimer;
+  let tries = 0;
+  let ready = false;
+  let stopped = true;
+  let rejected = false;
+
+  const link = {
+    phase: "waiting",
+    message: "",
+    start,
+    stop,
+    wake,
+    update,
+    chat: text => ready && send("chat", { text })
+  };
+
+  function status(phase, message = "") {
+    link.phase = phase;
+    link.message = message;
+    PS_refreshCare();
+  }
+
+  function send(type, data = {}, channel = conn) {
+    if (!channel?.open) return false;
+    try {
+      const result = channel.send({ protocol: PS_PAIR_PROTOCOL, type, ...data });
+      result?.catch?.(() => {});
+      return true;
+    } catch { return false; }
+  }
+
+  function closeConnection() {
+    clearTimeout(handshakeTimer);
+    const old = conn;
+    conn = null;
+    ready = false;
+    old?.close();
+  }
+
+  function closePeer() {
+    clearTimeout(peerTimer);
+    closeConnection();
+    const old = peer;
+    peer = null;
+    old?.destroy();
+  }
+
+  function retry(message, resetPeer = false) {
+    if (stopped || rejected || !current()) return;
+    if (resetPeer) closePeer();
+    else closeConnection();
+    clearTimeout(retryTimer);
+    status("waiting", message);
+    const delay = Math.min(1500 * 2 ** Math.min(tries++, 5), 30000);
+    retryTimer = setTimeout(wake, delay);
+  }
+
+  function wake() {
+    if (stopped || rejected || !current()) return;
+    clearTimeout(retryTimer);
+    if (!peer || peer.destroyed) openPeer();
+    else if (peer.open && current().role === "guest" && !conn) dial();
+    else if (peer.open && current().role === "host" && !conn) status("listening");
+  }
+
+  function start() {
+    if (!stopped) return;
+    stopped = false;
+    openPeer();
+  }
+
+  function stop() {
+    stopped = true;
+    clearTimeout(retryTimer);
+    closePeer();
+  }
+
+  function openPeer() {
+    closePeer();
+    const record = current();
+    if (!record || stopped) return;
+    status("connecting");
+    let connectionPeer;
+    try {
+      const Peer = globalThis.__PS_PEER_CTOR || Gy;
+      const id = record.role === "host" ? PS_peerId(code) : undefined;
+      connectionPeer = new Peer(id, { debug: 0, config: PS_ICE });
+    } catch {
+      status("error", "No se pudo iniciar la conexión directa en este navegador.");
+      return;
+    }
+    peer = connectionPeer;
+    peerTimer = setTimeout(() => retry("El servicio de enlace tarda en responder.", true), 16000);
+    peer.on("open", () => {
+      if (peer !== connectionPeer) return;
+      clearTimeout(peerTimer);
+      if (record.role === "host") status("listening");
+      else dial();
+    });
+    peer.on("connection", channel => {
+      if (peer !== connectionPeer || record.role !== "host" || channel.metadata?.protocol !== PS_PAIR_PROTOCOL) {
+        channel.close();
+      } else if (conn) {
+        const busy = () => {
+          send("reject", { message: "Este animal ya tiene una conexión activa. Inténtalo en unos segundos." }, channel);
+          setTimeout(() => channel.close(), 450);
+        };
+        channel.open ? busy() : channel.on("open", busy);
+      } else attach(channel, false);
+    });
+    peer.on("error", error => {
+      if (peer !== connectionPeer) return;
+      if (error?.type === "peer-unavailable" && record.role === "guest") {
+        retry(current().variant ? "" : "Código sin respuesta. Pide a quien te invitó que abra Plush Shark.");
+      } else if (error?.type === "browser-incompatible") {
+        closePeer();
+        status("error", "Este navegador no permite conexiones directas.");
+      } else if (error?.type === "unavailable-id") {
+        retry("La invitación sigue abierta en otra pestaña. Esperando a que quede disponible.", true);
+      } else retry("El servicio de enlace no está disponible. Volveremos a intentar.", true);
+    });
+    peer.on("disconnected", () => {
+      if (peer === connectionPeer) retry("Recuperando la conexión con el servicio de enlace.", true);
+    });
+    peer.on("close", () => {
+      if (peer === connectionPeer) retry("Recuperando la conexión con el servicio de enlace.", true);
+    });
+  }
+
+  function dial() {
+    if (!peer?.open || conn) return;
+    if (!current()?.variant && !tries) status("connecting");
+    try {
+      attach(peer.connect(PS_peerId(code), {
+        label: PS_PAIR_PROTOCOL, metadata: { protocol: PS_PAIR_PROTOCOL }, serialization: "json", reliable: true
+      }), true);
+    } catch { retry("No se pudo abrir la conexión directa."); }
+  }
+
+  function attach(channel, outgoing) {
+    conn = channel;
+    handshakeTimer = setTimeout(() => retry("La conexión directa tardó en responder."), 16000);
+    channel.on("data", message => onData(channel, message));
+    function lost() {
+      if (conn === channel) retry("");
+    }
+    channel.on("close", lost);
+    channel.on("error", lost);
+    if (outgoing) {
+      const hello = () => {
+        const record = current();
+        if (conn !== channel || !record) return;
+        if (!record.contacted && !PS_storeLink(code, { ...record, contacted: true })) return;
+        send("hello", { token: record.token, left: record.left });
+      };
+      channel.open ? hello() : channel.on("open", hello);
+    }
+  }
+
+  function accept() {
+    clearTimeout(handshakeTimer);
+    tries = 0;
+    ready = true;
+    status("connected");
+  }
+
+  function discard(message, permanent) {
+    const channel = conn;
+    conn = null;
+    ready = false;
+    clearTimeout(handshakeTimer);
+    if (message) send("reject", { message, permanent }, channel);
+    setTimeout(() => channel?.close(), 450);
+    status("listening");
+  }
+
+  function update() {
+    const record = current();
+    if (!record || !ready) return;
+    if (record.left) send(record.role === "host" ? "ended" : "leave");
+    else if (record.role === "host") send("state", { state: PS_snapshotFor(record) });
+    else if (record.queue.length) send("care", { actions: record.queue });
+  }
+
+  function onData(channel, message) {
+    if (channel !== conn || message?.protocol !== PS_PAIR_PROTOCOL) return;
+    const record = current();
+    if (!record) return;
+    const { role, token } = record;
+    const { type } = message;
+    if (!ready && role === "host" && type === "hello") {
+      if (!JR(message.token) || token && token !== message.token) {
+        discard("Esta invitación ya se usó. Pide un código nuevo.", true);
+        return;
+      }
+      if (!token && message.left === true) {
+        send("ended");
+        discard("", false);
+        return;
+      }
+      if ((!token || message.left && !record.left) &&
+          !PS_storeLink(code, { ...record, token: message.token, left: record.left || message.left === true })) {
+        discard("El otro navegador no pudo guardar el vínculo.", false);
+        return;
+      }
+      accept();
+      update();
+    } else if (role === "guest" && type === "ended") {
+      if (!PS_storeLink(code, null)) return;
+      send("ended-ack");
+      PS_connections.delete(code);
+      setTimeout(stop, 700);
+      PS_afterLinkEnded();
+    } else if (!ready && role === "guest" && type === "reject") {
+      const text = typeof message.message === "string" ? message.message.slice(0, 160) : "La invitación fue rechazada.";
+      if (record.left && message.permanent === true) {
+        if (PS_storeLink(code, null)) PS_syncConnections();
+        return;
+      }
+      if (!record.variant && message.permanent === true) {
+        rejected = true;
+        closeConnection();
+        status("error", text);
+      } else retry(text);
+    } else if (role === "guest" && type === "state" && !record.left) {
+      if (!PS_acceptSnapshot(code, record, message.state)) return;
+      if (!record.variant) xc = null;
+      accept();
+      update();
+    } else if (ready && role === "host" && type === "leave") {
+      if (!record.left && !PS_storeLink(code, { ...record, left: true })) return;
+      update();
+      PS_afterLinkEnded();
+    } else if (ready && role === "host" && record.left && type === "ended-ack") {
+      if (PS_storeLink(code, null)) PS_afterLinkEnded();
+    } else if (ready && !record.left && role === "host" && type === "care") {
+      if (PS_acceptCare(code, record, message.actions)) {
+        update();
+        PS_refreshCare();
+      }
+    } else if (ready && !record.left && type === "chat") {
+      PS_addChat(code, "partner", message.text);
+    }
+  }
+
+  return link;
+}
+
 var u3=[[.5,"pearl"],[.27,"pearl"],[.65,"pearl"],[.77,"gold"],[.36,"pearl"],[.56,"drift"],[.19,"pearl"],[.58,"pearl"],[.77,"pearl"],[.51,"gold"],[.28,"drift"],[.3,"pearl"],[.71,"pearl"],[.4,"pearl"],[.19,"gold"],[.63,"pearl"]],tu=(r,e,t)=>Math.min(t,Math.max(e,r));function h3({onComplete:r=()=>{},onClose:e=()=>{}}={}){let t=document.activeElement,s=document.createElement("dialog");s.className="tide-game",s.setAttribute("aria-labelledby","tide-title"),s.innerHTML=`
     <header class="tide-head">
       <span class="tide-mark" aria-hidden="true">\u2726</span>
@@ -3720,12 +3902,12 @@ lagoon:{name:"Laguna tropical",icon:"palette",description:"Aguas turquesa y aren
 kelp:{name:"Algas de compañía",icon:"leaf",description:"Algas que se mecen con la corriente.",price:35,kind:"decor"},
 shell:{name:"Caracola nacarada",icon:"shell",description:"Una caracola rosa con brillos de nácar.",price:45,kind:"decor"}
 },
-d3="plush-shark-v1",tN="plush-shark-shared-v1",p3=6e4,
+d3="plush-shark-v1",p3=6e4,
 Qv=()=>({version:1,active:null,pets:{},hammerUnlocked:!1,unlocked:[],coins:40,bestPearls:0,bestShells:0,extras:0,owned:[],decor:null,equipped:null,theme:"coral",updated:Date.now(),messages:[]}),
 co=(r,e=1e5)=>Number.isFinite(r)?Math.floor(Math.min(e,Math.max(0,r))):0,
 f3=r=>typeof r=="string"&&Object.hasOwn(mc,r);
 function PS_isUnlocked(r,v){return v==="reef"||(v==="hammer"?!!r.hammerUnlocked:(r.unlocked||[]).includes(v))}
-function W8(r,e){return!r||typeof r!="object"||!Number.isFinite(r.hatchAt)?null:{hatchAt:Math.max(0,Math.min(e+p3,r.hatchAt)),meals:co(r.meals),joy:co(r.joy,100),energy:r.energy===void 0?80:co(r.energy,100),fedAt:Number.isFinite(r.fedAt)?Math.min(e,r.fedAt):0}}
+function W8(r,e){return!r||typeof r!="object"||!Number.isFinite(r.hatchAt)?null:{hatchAt:Math.max(0,Math.min(e+p3,r.hatchAt)),meals:co(r.meals),joy:co(r.joy,100),energy:Number.isFinite(r.energy)?Math.min(100,Math.max(0,r.energy)):80,fedAt:Number.isFinite(r.fedAt)?Math.min(e,r.fedAt):0}}
 function sN(r,e=Date.now()){
 if(!r||r.version!==1)return Qv();
 let t={};for(let o of Object.keys(mc)){let a=W8(r.pets?.[o],e);a&&(t[o]=a)}
@@ -3739,10 +3921,9 @@ decor:i.includes(r.decor)&&Zv[r.decor].kind==="decor"?r.decor:null,
 equipped:i.includes(r.equipped)&&Zv[r.equipped].kind==="acc"?r.equipped:null,
 theme:r.theme==="coral"||i.includes(r.theme)&&Zv[r.theme].kind==="theme"?r.theme:"coral",
 updated:Number.isFinite(r.updated)?r.updated:e,messages:n}}
-function iN(r=d3){try{return sN(JSON.parse(localStorage.getItem(r)))}catch{return Qv()}}
 function m3(r,e=d3){try{return localStorage.setItem(e,JSON.stringify(r)),!0}catch{return!1}}
 function Wy(r,e=Date.now()){let t=r.pets[r.active];if(!t)return null;let s=Math.max(0,e-t.hatchAt),i=Math.max(0,t.hatchAt-e),n=1;return t.meals>=3&&(n=2),t.meals>=8&&(n=3),{...t,age:s,remaining:i,level:n,multiplier:Math.min(1,.79+t.meals*.027)}}
-function g3(r,e,t=Date.now()){
+function g3(r,e,t=Date.now(),queuedCare=false){
 let{type:s}=e??{},i=Wy(r,t);
 if(s==="adopt"&&f3(e.variant)&&PS_isUnlocked(r,e.variant)){let a=r.pets[e.variant];return{...r,active:e.variant,pets:{...r.pets,[e.variant]:a??{hatchAt:t+p3,meals:0,joy:68,energy:80,fedAt:0}},updated:t}}
 if(s==="game"){let a=co(e.pearls,40),c=Math.min(co(e.coins,120),a*3);return a?{...r,coins:co(r.coins+c),bestPearls:Math.max(r.bestPearls,a),hammerUnlocked:r.hammerUnlocked||e.unlocked===!0&&a>=8,updated:t}:r}
@@ -3764,19 +3945,675 @@ if(a.kind==="acc")return{...r,equipped:r.equipped===e.item?null:e.item,updated:t
 if(a.kind==="decor")return{...r,decor:r.decor===e.item?null:e.item,updated:t};
 return r}
 if(s==="decor"&&(e.item===null||r.owned.includes(e.item)))return{...r,decor:e.item,updated:t};
-if(!i||i.remaining>0||s!=="eat"&&s!=="joy"&&s!=="rest"||s==="eat"&&t-i.fedAt<650)return r;
+if(!i||i.remaining>0||s!=="eat"&&s!=="joy"&&s!=="rest"||s==="eat"&&!queuedCare&&t-i.fedAt<650)return r;
 let n=r.pets[r.active],o=s==="eat"?{...n,meals:co(n.meals+(r.extras>0?2:1)),joy:Math.min(100,n.joy+4),energy:Math.max(10,n.energy-3),fedAt:t}:s==="rest"?{...n,joy:Math.min(100,n.joy+2),energy:Math.min(100,n.energy+5)}:{...n,joy:Math.min(100,n.joy+co(e.points,5)),energy:Math.max(10,n.energy-.4)};
 return{...r,extras:r.extras-+(s==="eat"&&r.extras>0),pets:{...r.pets,[r.active]:o},updated:t}}
-var q8={moon:'<path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.6 6.6 0 0 0 10.7 10.7Z"/>',hat:'<path d="M4 16h16M6.5 16c0-5 2.4-8.5 5.5-8.5s5.5 3.5 5.5 8.5"/><path d="M8 19h8"/>',scarf:'<path d="M5 8c3 2 11 2 14 0v4c-3 2-11 2-14 0Z"/><path d="M14 13v6l2-1.5 2 1.5v-6"/>',goggles:'<circle cx="7.5" cy="12" r="3.6"/><circle cx="16.5" cy="12" r="3.6"/><path d="M11.1 12h1.8M3.9 12H2M22 12h-1.9"/>',palette:'<path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.4-1.8-.5-1.2.3-2.2 1.5-2.2H17a4 4 0 0 0 4-4c0-5-4-10-9-10Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="15" cy="7.5" r="1"/>',jelly:'<path d="M5 12a7 7 0 0 1 14 0Z"/><path d="M8 12v6M12 12v8M16 12v6"/>',wave:'<path d="M2 13c2.8 0 3.6-5 6.4-5 3 0 3.7 5 6.5 5s3.7-5 7.1-5M2 18c2.8 0 3.6-5 6.4-5 3 0 3.7 5 6.5 5s3.7-5 7.1-5"/>',egg:'<path d="M20 14.1a8 8 0 1 1-16 0c0-3.7 3.6-11.4 8-11.4s8 7.7 8 11.4Z"/><path d="m8.8 11.4 2.5 2.6-1.3 2.6 2.8 2.6"/>',basket:'<path d="M3 10h18l-2.1 9.2a1 1 0 0 1-1 .8H6.1a1 1 0 0 1-1-.8L3 10ZM8 10l4-6 4 6M9 14v3m6-3v3"/>',heart:'<path d="M20.8 8.3c0 4.4-8.8 10.1-8.8 10.1S3.2 12.7 3.2 8.3a4.4 4.4 0 0 1 8.8-1.1 4.4 4.4 0 0 1 8.8 1.1Z"/>',coin:'<circle cx="12" cy="12" r="8.8"/><path d="m12 7 1.3 3.6L17 12l-3.7 1.4L12 17l-1.3-3.6L7 12l3.7-1.4L12 7Z"/>',"arrow-down":'<path d="M12 4v15m-6-6 6 6 6-6"/>',arrow:'<path d="M4 12h15m-6-6 6 6-6 6"/>',layers:'<path d="m12 3 9 5-9 5-9-5 9-5Zm9 9-9 5-9-5m18 4-9 5-9-5"/>',hand:'<path d="M8 13V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v5-2a1.5 1.5 0 0 1 3 0v5.5a6 6 0 0 1-6 6h-2a5.5 5.5 0 0 1-4.5-2.3l-3-4.2a1.6 1.6 0 0 1 2.3-2.1L8 14"/>',fish:'<path d="M15 12c-2.2 2.8-5 4.5-8.5 4.5-2.6 0-4.5-2-4.5-4.5s1.9-4.5 4.5-4.5c3.5 0 6.3 1.7 8.5 4.5Zm0 0 6-4v8l-6-4Zm-9 0h.01"/>',comb:'<path d="m5 9 10-5a2.1 2.1 0 0 1 2.8 1l.5.9a2 2 0 0 1-.8 2.8l-10 5M7 12l2 4m1-6 2 4m1-5 2 4m1-6 2 4m1-6 2 4"/>',zap:'<path d="m13 2-8 12h6l-1 8 9-12h-6l1-8Z"/>',reset:'<path d="M3.5 8.5A8.6 8.6 0 1 1 3.4 15M3 4v5h5"/>',sliders:'<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--paper)"/><circle cx="15" cy="12" r="2" fill="var(--paper)"/><circle cx="10" cy="18" r="2" fill="var(--paper)"/>',fabric:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 8v3m4-3v3m4-3v3M8 13v3m4-3v3m4-3v3"/>',spark:'<path d="m12 2 2.3 6.7L21 11l-6.7 2.3L12 20l-2.3-6.7L3 11l6.7-2.3L12 2Zm7 15v4m-2-2h4"/>',seed:'<path d="M12 20v-7m0 0C5 14 4 10 4 6c5 0 8 2 8 7Zm0 0c0-5 3-7 8-7 0 4-1 8-8 7Z"/>',leaf:'<path d="M5 20c3-4 5.5-7 9-9M7 17C1 13 7 5 20 4c1 10-5 16-13 13Z"/>',shell:'<path d="M12 20c-3.6 0-6-2.2-7.5-5.4C3.2 12 2.6 8 6 6.8 7 5 9 4.7 10.2 5 11 3.5 13 3.5 13.8 5 15 4.7 17 5 18 6.8c3.4 1.2 2.8 5.2 1.5 7.8C18 17.8 15.6 20 12 20Zm-5-9.2 3 6m2-7.7v8m5-6.3-3 6"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>',check:'<path d="m5 12 4 4 10-10"/>',lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>',eye:'<path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',send:'<path d="m21 3-7 18-4-7-7-4 18-7Zm-11 11 5-5"/>'};function uo(r,e=18){return`<svg viewBox="0 0 24 24" width="${e}" height="${e}" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${q8[r]??""}</svg>`}var ne=r=>document.getElementById(r);document.querySelectorAll("[data-icon]").forEach(r=>{r.innerHTML=uo(r.dataset.icon)});document.querySelectorAll("[data-icon-text]").forEach(r=>{r.insertAdjacentHTML("afterbegin",uo(r.dataset.iconText))});var xp={fur:.75,speed:.5,palette:Jv.natural},H8="ocean",lo=iN(),su=iN(tN),xc=null,es=null,gp=!1,qy="",nN=null,rN=null,oN="",bp=null,yp=!1,jy=null,$s={role:"solo",status:"idle",message:"Enlaza dos navegadores con un c\xF3digo.",code:"",partnerCode:""},y3,x3,iu=()=>$s.role==="guest"?su:lo,eS=()=>xc??iu().active??"reef",aN=()=>{let{messages:r,...e}=lo;return e};function cN(r){ne("toast").textContent=r,ne("toast").classList.add("show"),clearTimeout(x3),x3=setTimeout(()=>ne("toast").classList.remove("show"),3e3)}function yc(r){ne("stage-feedback").textContent=r,ne("stage-feedback").classList.add("show"),clearTimeout(y3),y3=setTimeout(()=>ne("stage-feedback").classList.remove("show"),2900)}function lN(r,e=!1){let t=m3(r,e?tN:void 0);ne("storage-message").textContent=t?"":"El navegador bloque\xF3 el guardado local."}function _3(r){let e=g3(lo,r);return e===lo?!1:(lo=e,lN(lo),Ai(),!0)}function _p(r){if($s.role==="guest")return gc.sendAction(r)?!0:(cN("Espera a recuperar el v\xEDnculo para enviar este cuidado."),!1);let e=_3(r);return e&&$s.role==="host"&&gc.broadcast(aN()),e}function X8(r){let e=$s.role==="guest",t=e?su:lo,s={...t,messages:[...t.messages.slice(-79),r]};e?su=s:lo=s,lN(s,e),C3()}var gc=l3({getSnapshot:()=>lo.active?aN():null,onAction:r=>_3(r)?aN():null,onChat:X8,onSnapshot:r=>{r?.version===1&&(su=sN({...r,messages:su.messages}),lN(su,!0),$s.role==="guest"&&Ai())},onStatus:r=>{let e=$s.role;$s=r,e!==$s.role&&(xc=null,oN=""),ne("open-pair").classList.toggle("connected",r.status==="connected"),Ai(),jy==="pair"&&S3()}});function tS(r){PS_savePal(r),H8=r,xp.palette=Jv[r],ne("palette-label").textContent=xp.palette.name,ne("swatches").querySelectorAll("button").forEach(e=>{e.setAttribute("aria-pressed",String(e.dataset.palette===r))}),es?.setSettings(xp)}for(let[r,e]of Object.entries(Jv)){let t=document.createElement("button");t.type="button",t.className="swatch",t.style.setProperty("--palette",e.top),t.dataset.palette=r,t.setAttribute("aria-label",e.name),t.innerHTML=uo("check",15),t.addEventListener("click",()=>tS(r)),ne("swatches").append(t)}function T3(){for(let r of["fur","speed"]){let e=Number(ne(r).value);xp[r]=e/100,ne(`${r}-value`).textContent=`${e}%`}es?.setSettings(xp)}for(let r of["fur","speed"])ne(r).addEventListener("input",T3);PS_restore();let PS_demoMeal=false;function Xy(){bp=null;PS_demoMeal=false}function uN(r){yp=r,ne("comb").setAttribute("aria-pressed",String(yp)),ne("stage").classList.toggle("is-comb",yp),es?.setTool(yp?"comb":"hand")}function j8(r,e,t,s){let i=`${e}:${r}`;if(i!==qy){let[a,c]=qy.split(":");a!==e&&(es?.setVariant(e),tS(PS_palFor(e))),qy&&Xy(),qy=i,r==="pet"&&c==="egg"&&a===e?(es?.hatch()||es?.setMode(r),yc(`\xA1Naci\xF3 ${mc[e].name}!`)):es?.setMode(r),r==="egg"&&uN(!1)}let n=r==="pet"?t.multiplier:1;rN!==n&&(rN=n,es?.setGrowth(n));let o=r==="pet"?s.decor:null;nN!==o&&(nN=o,es?.setDecor?.(o)),PS_sync(s)}function Ai(){let r=iu(),e=Wy(r),t=eS(),s=mc[t],i=xc||!e?"preview":e.remaining>0?"egg":"pet";if(ne("coins").textContent=r.coins.toLocaleString("es-GT"),ne("stage-title").textContent=i==="egg"?`Incubando a ${s.name}`:i==="pet"?s.name:`Vista previa de ${s.name}`,ne("hatch-status").hidden=i!=="egg",ne("stage-tip").hidden=i==="egg"||!gp,i==="egg"){let c=Math.ceil(e.remaining/1e3);ne("countdown").textContent=`${Math.floor(c/60)}:${String(c%60).padStart(2,"0")}`,ne("hatch-progress").value=60-c}let n=yp?"Pasa el peine por el pelaje.":i==="preview"?`Toca el agua para llamar a ${s.name}, arr\xE1stralo o toca su nariz.`:"Toca el agua para llamarlo. Arr\xE1stralo o tira de su cola.";ne("stage-tip").lastElementChild.textContent=n,ne("species-name").textContent=PS_TRAITS[t].name,ne("species-detail").textContent=PS_TRAITS[t].detail,ne("dash").lastChild.textContent=PS_TRAITS[t].action,ne("feed").disabled=i==="egg"||!!bp||(i==="preview"?!es||!gp:!!es&&!gp);ne("feed").lastChild.textContent=i==="preview"?"Probar alimentación":"Alimentar";for(let c of["comb","dash"])ne(c).disabled=!gp||i==="egg";j8(i,t,e,r);let o=ne("growth").lastElementChild;i==="pet"?(o.firstElementChild.textContent=e.level===1?"Cr\xEDa":e.level===2?"Juvenil":"Adulto",o.lastElementChild.textContent=`${e.meals} ${e.meals===1?"comida":"comidas"} \xB7 \xC1nimo ${e.joy}% \xB7 Energ\xEDa ${Math.round(e.energy??80)}%${r.extras?` \xB7 ${r.extras} extra`:""}`):(o.firstElementChild.textContent=i==="egg"?"En incubaci\xF3n":"Vista previa",o.lastElementChild.textContent=i==="egg"?"El huevo ya est\xE1 calentito.":"Elige un huevo para empezar.");let a=JSON.stringify([r.active,Object.keys(r.pets),r.hammerUnlocked,r.unlocked,r.coins>=80,r.coins>=85,r.coins>=90,r.coins>=105,r.coins>=120,i,xc]);a!==oN&&(oN=a,Y8(r)),jy==="shop"&&dN()}function Y8(r){ne("egg-cards").innerHTML=Object.entries(mc).map(([e,t])=>{let s=!!r.pets[e],i=e==="hammer"&&!r.hammerUnlocked,n=r.active===e,o=i?"Desbloqu\xE9alo con 8 perlas en el minijuego.":t.motto,a=i?`<button type="button" class="secondary egg-unlock">${uo("lock",14)}Jugar para desbloquear</button>`:`<button type="button" class="primary" id="adopt-${e}" data-adopt="${e}">${uo(s?"check":"egg",14)}${s?"Ir al h\xE1bitat":"Adoptar huevo"}</button>`;return`<article class="egg-card ${e}${n?" active":""}"><div class="egg-art" aria-hidden="true"><span class="egg-shape"></span></div><div class="egg-body"><h3>${t.title}</h3><p>${o}</p><div class="egg-actions">${a}<button class="secondary" type="button" data-preview="${e}">${uo("eye",14)}Vista previa</button></div></div></article>`}).join(""),ne("egg-cards").querySelectorAll("[data-adopt]").forEach(e=>e.addEventListener("click",()=>{let t=e.dataset.adopt;xc=null,_p({type:"adopt",variant:t})&&yc(r.pets[t]?`Visitas a ${mc[t].name}`:"Empieza la incubaci\xF3n"),Ai(),ne("criadero").scrollIntoView({block:"start"})})),ne("egg-cards").querySelectorAll("[data-preview]").forEach(e=>e.addEventListener("click",()=>{xc=e.dataset.preview,Ai(),ne("criadero").scrollIntoView({block:"start"}),iu().active&&yc("Pulsa \xABIr al h\xE1bitat\xBB para volver al huevo o al tibur\xF3n.")})),ne("egg-cards").querySelector(".egg-unlock")?.addEventListener("click",v3)}function v3(){h3({onComplete(r){_p({type:"game",...r})&&(r.unlocked?cN("\xA1Ya puedes adoptar el huevo martillo!"):cN(`Ganaste ${r.coins} conchas.`))}})}ne("play-pearls").addEventListener("click",v3);function hN(r){jy=r;let e=r==="shop";ne("sheet-title").textContent=e?"Tienda de la marea":"Crianza compartida",ne("sheet-subtitle").textContent=e?"Usa tus conchas para cuidar y decorar.":"Mantengan el juego abierto para cuidar al mismo tibur\xF3n y chatear.",e?dN():ne("sheet-body").dataset.kind!=="pair"&&K8(),e||S3(),ne("sheet").open||ne("sheet").showModal()}ne("open-shop").addEventListener("click",()=>hN("shop"));ne("wallet-button").addEventListener("click",()=>hN("shop"));ne("open-pair").addEventListener("click",()=>hN("pair"));ne("close-sheet").addEventListener("click",()=>ne("sheet").close());ne("sheet").addEventListener("close",()=>{jy=null});function dN(){let r=iu(),e=Wy(r);ne("sheet-body").dataset.kind="shop";let t=JSON.stringify([r.coins,r.owned,r.decor,!!(e&&!e.remaining)]);ne("sheet-body").dataset.rendered!==t&&(ne("sheet-body").dataset.rendered=t,ne("sheet-body").innerHTML=`<div class="store-grid">${Object.entries(Zv).map(([s,i])=>{let n=r.owned.includes(s),o=r.decor===s,a=!n&&(!e||e.remaining||r.coins<i.price),c=n?o?"Quitar":"Colocar":`${i.price} conchas`;return`<article class="store-item"><span class="store-icon">${uo(i.icon,21)}</span><div><h3>${i.name}</h3><p>${i.description}</p></div><button type="button" class="secondary" data-shop="${s}" ${a?"disabled":""}>${uo(n?"check":"coin",14)}${c}</button></article>`}).join("")}</div>${!e||e.remaining?'<p class="pair-status" style="margin-top:9px">Tu tibur\xF3n debe nacer antes de usar la tienda.</p>':""}`,ne("sheet-body").querySelectorAll("[data-shop]").forEach(s=>s.addEventListener("click",()=>{let i=s.dataset.shop,n=r.owned.includes(i)?{type:"decor",item:r.decor===i?null:i}:{type:"buy",item:i};_p(n),dN()})))}function K8(){ne("sheet-body").dataset.kind="pair",ne("sheet-body").dataset.rendered="",ne("sheet-body").innerHTML=`
-    <p class="pair-status" id="pair-status" role="status"></p>
+var q8={moon:'<path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.6 6.6 0 0 0 10.7 10.7Z"/>',hat:'<path d="M4 16h16M6.5 16c0-5 2.4-8.5 5.5-8.5s5.5 3.5 5.5 8.5"/><path d="M8 19h8"/>',scarf:'<path d="M5 8c3 2 11 2 14 0v4c-3 2-11 2-14 0Z"/><path d="M14 13v6l2-1.5 2 1.5v-6"/>',goggles:'<circle cx="7.5" cy="12" r="3.6"/><circle cx="16.5" cy="12" r="3.6"/><path d="M11.1 12h1.8M3.9 12H2M22 12h-1.9"/>',palette:'<path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.4-1.8-.5-1.2.3-2.2 1.5-2.2H17a4 4 0 0 0 4-4c0-5-4-10-9-10Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="15" cy="7.5" r="1"/>',jelly:'<path d="M5 12a7 7 0 0 1 14 0Z"/><path d="M8 12v6M12 12v8M16 12v6"/>',wave:'<path d="M2 13c2.8 0 3.6-5 6.4-5 3 0 3.7 5 6.5 5s3.7-5 7.1-5M2 18c2.8 0 3.6-5 6.4-5 3 0 3.7 5 6.5 5s3.7-5 7.1-5"/>',egg:'<path d="M20 14.1a8 8 0 1 1-16 0c0-3.7 3.6-11.4 8-11.4s8 7.7 8 11.4Z"/><path d="m8.8 11.4 2.5 2.6-1.3 2.6 2.8 2.6"/>',basket:'<path d="M3 10h18l-2.1 9.2a1 1 0 0 1-1 .8H6.1a1 1 0 0 1-1-.8L3 10ZM8 10l4-6 4 6M9 14v3m6-3v3"/>',heart:'<path d="M20.8 8.3c0 4.4-8.8 10.1-8.8 10.1S3.2 12.7 3.2 8.3a4.4 4.4 0 0 1 8.8-1.1 4.4 4.4 0 0 1 8.8 1.1Z"/>',coin:'<circle cx="12" cy="12" r="8.8"/><path d="m12 7 1.3 3.6L17 12l-3.7 1.4L12 17l-1.3-3.6L7 12l3.7-1.4L12 7Z"/>',"arrow-down":'<path d="M12 4v15m-6-6 6 6 6-6"/>',arrow:'<path d="M4 12h15m-6-6 6 6-6 6"/>',layers:'<path d="m12 3 9 5-9 5-9-5 9-5Zm9 9-9 5-9-5m18 4-9 5-9-5"/>',hand:'<path d="M8 13V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v5-2a1.5 1.5 0 0 1 3 0v5.5a6 6 0 0 1-6 6h-2a5.5 5.5 0 0 1-4.5-2.3l-3-4.2a1.6 1.6 0 0 1 2.3-2.1L8 14"/>',fish:'<path d="M15 12c-2.2 2.8-5 4.5-8.5 4.5-2.6 0-4.5-2-4.5-4.5s1.9-4.5 4.5-4.5c3.5 0 6.3 1.7 8.5 4.5Zm0 0 6-4v8l-6-4Zm-9 0h.01"/>',comb:'<path d="m5 9 10-5a2.1 2.1 0 0 1 2.8 1l.5.9a2 2 0 0 1-.8 2.8l-10 5M7 12l2 4m1-6 2 4m1-5 2 4m1-6 2 4m1-6 2 4"/>',zap:'<path d="m13 2-8 12h6l-1 8 9-12h-6l1-8Z"/>',reset:'<path d="M3.5 8.5A8.6 8.6 0 1 1 3.4 15M3 4v5h5"/>',sliders:'<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--paper)"/><circle cx="15" cy="12" r="2" fill="var(--paper)"/><circle cx="10" cy="18" r="2" fill="var(--paper)"/>',fabric:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 8v3m4-3v3m4-3v3M8 13v3m4-3v3m4-3v3"/>',spark:'<path d="m12 2 2.3 6.7L21 11l-6.7 2.3L12 20l-2.3-6.7L3 11l6.7-2.3L12 2Zm7 15v4m-2-2h4"/>',seed:'<path d="M12 20v-7m0 0C5 14 4 10 4 6c5 0 8 2 8 7Zm0 0c0-5 3-7 8-7 0 4-1 8-8 7Z"/>',leaf:'<path d="M5 20c3-4 5.5-7 9-9M7 17C1 13 7 5 20 4c1 10-5 16-13 13Z"/>',shell:'<path d="M12 20c-3.6 0-6-2.2-7.5-5.4C3.2 12 2.6 8 6 6.8 7 5 9 4.7 10.2 5 11 3.5 13 3.5 13.8 5 15 4.7 17 5 18 6.8c3.4 1.2 2.8 5.2 1.5 7.8C18 17.8 15.6 20 12 20Zm-5-9.2 3 6m2-7.7v8m5-6.3-3 6"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>',check:'<path d="m5 12 4 4 10-10"/>',lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>',eye:'<path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',send:'<path d="m21 3-7 18-4-7-7-4 18-7Zm-11 11 5-5"/>'};function uo(r,e=18){return`<svg viewBox="0 0 24 24" width="${e}" height="${e}" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${q8[r]??""}</svg>`}var ne=r=>document.getElementById(r);document.querySelectorAll("[data-icon]").forEach(r=>{r.innerHTML=uo(r.dataset.icon)});document.querySelectorAll("[data-icon-text]").forEach(r=>{r.insertAdjacentHTML("afterbegin",uo(r.dataset.iconText))});
+const PS_connections = new Map();
+let PS_selectedLink = "";
+let PS_pairNotice = "";
+
+function PS_guestView() {
+  const record = lo.care.links[lo.care.view];
+  return record?.snapshot && !record.left ? record : null;
+}
+
+function iu() {
+  const shared = PS_guestView()?.snapshot;
+  return shared ? { ...lo, active: shared.variant, pets: { [shared.variant]: shared.pet }, equipped: shared.accessory } : lo;
+}
+
+function eS() { return xc ?? iu().active ?? "reef"; }
+
+function PS_hereKey() {
+  if (xc) return "";
+  if (PS_guestView()) return lo.care.view;
+  return Object.keys(lo.care.links).find(code => {
+    const record = lo.care.links[code];
+    return !record.left && record.role === "host" && record.token && record.variant === lo.active;
+  }) ?? "";
+}
+
+function PS_habitatKey() {
+  return xc ? "preview-" + xc : lo.care.view ? "shared-" + lo.care.view : "personal-" + lo.active;
+}
+
+function _p(action) {
+  const shared = PS_guestView();
+  if (shared && PS_CARE_TYPES.has(action.type)) return PS_queueCare(lo.care.view, shared, action);
+  const before = lo;
+  let after = g3(before, action);
+  if (after === before) return false;
+  if (action.type === "adopt" && after.care.view) after = { ...after, care: { ...after.care, view: "" } };
+  const bonds = Object.entries(before.care.links).filter(([, record]) =>
+    record.role === "host" && record.token && !record.left &&
+    (before.pets[record.variant] !== after.pets[record.variant] || before.equipped !== after.equipped)
+  );
+  if (!PS_storeGame(after, bonds.length > 0)) {
+    cN("No se pudo guardar el cuidado compartido.");
+    return false;
+  }
+  Ai();
+  for (const [code] of bonds) PS_connections.get(code)?.update();
+  return true;
+}
+
+function PS_queueCare(code, record, action) {
+  const { pet } = record.snapshot;
+  const at = Date.now();
+  if (at < pet.hatchAt) return false;
+  if (action.type === "eat") {
+    const previousMeal = record.queue.slice().reverse().find(entry => entry.type === "eat");
+    if (at - Math.max(pet.fedAt, previousMeal?.at ?? 0) < 650) return false;
+  }
+  if (action.type === "rest" &&
+      (pet.energy >= 100 && pet.joy >= 100 || record.queue.some(entry => entry.type === "rest"))) return false;
+  if (record.queue.length >= PS_PENDING_LIMIT) {
+    if (action.type === "eat") cN("Hay cuidados pendientes. Espera a que se sincronicen para añadir más.");
+    return false;
+  }
+  const extra = action.type === "eat" && lo.extras > 0;
+  const entry = { ...action, at, extra, seq: record.ack + record.queue.length + 1 };
+  const game = extra ? { ...lo, extras: lo.extras - 1 } : lo;
+  if (!PS_storeLink(code, { ...record, queue: [...record.queue, entry] }, { game })) {
+    cN("No se pudo guardar el cuidado compartido.");
+    return false;
+  }
+  PS_connections.get(code)?.update();
+  PS_refreshCare();
+  return true;
+}
+
+function PS_addChat(code, from, raw) {
+  const record = lo.care.links[code];
+  const text = typeof raw === "string" ? raw.trim().slice(0, o3) : "";
+  if (!record || record.left || !text) return false;
+  const messages = [...record.messages.slice(-79), { from, text }];
+  if (!PS_storeLink(code, { ...record, messages })) return false;
+  C3();
+  return true;
+}
+
+function PS_refreshCare() {
+  Ai();
+  if (jy === "pair") S3();
+}
+
+function PS_syncConnections() {
+  for (const [code, connection] of PS_connections) {
+    if (!lo.care.links[code]) {
+      connection.stop();
+      PS_connections.delete(code);
+    }
+  }
+  for (const code of Object.keys(lo.care.links)) {
+    if (PS_connections.has(code)) continue;
+    const connection = PS_connectCare(code);
+    PS_connections.set(code, connection);
+    connection.start();
+  }
+}
+
+function PS_afterLinkEnded() {
+  PS_syncConnections();
+  PS_pairNotice = "La crianza compartida terminó.";
+  PS_refreshCare();
+  cN(PS_pairNotice);
+}
+
+function PS_visitShared(code) {
+  const record = lo.care.links[code];
+  if (!record || record.left) return;
+  xc = null;
+  if (record.role === "host") _p({ type: "adopt", variant: record.variant });
+  else if (record.snapshot && !PS_storeGame({ ...lo, care: { ...lo.care, view: code } })) return;
+  Ai();
+  if (ne("sheet").open) ne("sheet").close();
+  ne("criadero").scrollIntoView({ block: "start" });
+}
+
+function PS_localInvitation() {
+  if (xc || PS_guestView() || !lo.active) return "";
+  return Object.keys(lo.care.links).find(code => {
+    const record = lo.care.links[code];
+    return !record.left && record.role === "host" && record.variant === lo.active;
+  }) ?? "";
+}
+
+function PS_invite() {
+  if (!lo.active || xc || PS_guestView()) return;
+  PS_pairNotice = "";
+  const existing = PS_localInvitation();
+  if (existing) PS_selectedLink = existing;
+  else {
+    let code;
+    do { code = Yv(c3); } while (lo.care.links[code]);
+    if (!PS_storeLink(code, PS_linkRecord("host", { variant: lo.active }))) {
+      PS_pairNotice = "Permite el guardado local para crear una invitación.";
+      S3();
+      return;
+    }
+    PS_selectedLink = code;
+    PS_syncConnections();
+  }
+  S3();
+}
+
+function PS_joinInvitation(value) {
+  const code = ao(value);
+  const existing = code && lo.care.links[code];
+  if (!code) PS_pairNotice = "Escribe los 10 caracteres del código de invitación.";
+  else if (existing?.role === "host") PS_pairNotice = "Ese código lo creaste tú. Envíalo a quien quieras invitar.";
+  else if (existing?.left) PS_pairNotice = "Este vínculo terminó. Pide una invitación nueva.";
+  else {
+    PS_pairNotice = "";
+    if (existing || PS_storeLink(code, PS_linkRecord("guest", { token: Yv(26) }))) {
+      PS_selectedLink = code;
+      ne("join-code").value = "";
+      PS_syncConnections();
+    } else PS_pairNotice = "Permite el guardado local para aceptar la invitación.";
+  }
+  S3();
+}
+
+function PS_endInvitation() {
+  const code = PS_selectedLink;
+  const record = lo.care.links[code];
+  if (!record || record.left) return;
+  const pending = record.role === "host" ? !record.token : !record.variant;
+  if (!pending) {
+    const question = `¿Terminar la crianza compartida de ${mc[record.variant].name}? Quien lo compartió conserva al animal y su progreso.`;
+    if (!window.confirm(question)) return;
+  }
+  // If the guest leaves during the first handshake, its token still lets the owner release the invitation.
+  const connection = PS_connections.get(code);
+  const remove = pending && (record.role === "host" || !record.contacted || connection?.phase === "error");
+  if (!PS_storeLink(code, remove ? null : { ...record, left: true })) {
+    PS_pairNotice = "No se pudo guardar el cambio del vínculo.";
+    S3();
+    return;
+  }
+  connection?.update();
+  if (pending) {
+    PS_pairNotice = "Invitación cancelada.";
+    PS_syncConnections();
+    PS_refreshCare();
+  } else PS_afterLinkEnded();
+}
+
+function PS_pairStatus(code, record) {
+  const connection = PS_connections.get(code);
+  const active = record.role === "host" ? !!record.token : !!record.variant;
+  if (!active) {
+    if (connection?.message) return connection.message;
+    if (record.role === "guest") return "Buscando la invitación…";
+    return connection?.phase === "listening" ? "Invitación lista para compartir." : "Preparando la invitación…";
+  }
+  if (connection?.phase === "connected") {
+    return record.queue.length ? "En línea · sincronizando cuidados" : "En línea · cuidados sincronizados";
+  }
+  return record.queue.length
+    ? `Vínculo guardado · ${record.queue.length} ${record.queue.length === 1 ? "cuidado pendiente" : "cuidados pendientes"}`
+    : "Vínculo guardado · esperando a la otra persona";
+}
+
+function PS_renderShared() {
+  const saved = Object.entries(lo.care.links).filter(([, record]) => record.variant && record.token && !record.left);
+  const here = PS_hereKey();
+  const status = ne("stage-shared");
+  status.hidden = !here;
+  const connection = PS_connections.get(here);
+  ne("open-pair").classList.toggle("connected", [...PS_connections.values()].some(item => item.phase === "connected"));
+  if (here) {
+    const record = lo.care.links[here];
+    const label = connection?.phase === "connected" ? "Crianza compartida · en línea" : "Crianza compartida · guardada";
+    const suffix = record.queue.length ? ` · ${record.queue.length} pendiente${record.queue.length === 1 ? "" : "s"}` : "";
+    if (status.textContent !== label + suffix) status.textContent = label + suffix;
+  }
+  const region = ne("shared-nursery");
+  region.hidden = !saved.length;
+  const cards = ne("shared-cards");
+  const key = JSON.stringify([here, saved.map(([code, record]) => [code, record.variant, PS_pairStatus(code, record)])]);
+  if (cards.dataset.rendered === key) return;
+  cards.dataset.rendered = key;
+  cards.innerHTML = saved.map(([code, record]) => {
+    const species = mc[record.variant];
+    return `<article class="care-card">
+      <span class="care-mark" aria-hidden="true">${uo("heart", 17)}</span>
+      <div><h3>${species.name} <small>${species.type}</small></h3><p>${PS_pairStatus(code, record)}</p></div>
+      <button class="secondary" type="button" data-visit-shared="${code}" aria-pressed="${here === code}">${here === code ? "En el hábitat" : "Ir al hábitat"}</button>
+    </article>`;
+  }).join("");
+}
+
+function hN(kind) {
+  jy = kind;
+  const shop = kind === "shop";
+  ne("sheet-title").textContent = shop ? "Tienda de la marea" : "Crianza compartida";
+  ne("sheet-subtitle").textContent = shop
+    ? "Usa tus conchas en el criadero y para comprar alimento."
+    : "Comparte un animal con un código que se usa una vez.";
+  if (shop) dN();
+  else {
+    if (ne("sheet-body").dataset.kind !== "pair") K8();
+    S3();
+  }
+  if (!ne("sheet").open) ne("sheet").showModal();
+}
+
+function PS_openPair(code = PS_hereKey()) {
+  PS_pairNotice = "";
+  PS_selectedLink = code || PS_localInvitation() || PS_selectedLink;
+  hN("pair");
+}
+
+async function PS_copyInvite(link) {
+  const code = PS_selectedLink;
+  const record = lo.care.links[code];
+  if (!record || record.role !== "host" || record.token || record.left) return;
+  const url = new URL(location.href);
+  url.hash = "pareja=" + Kv(code);
+  try {
+    await navigator.clipboard.writeText(link ? url.href : Kv(code));
+    PS_pairNotice = link ? "Enlace copiado." : "Código copiado.";
+    S3();
+  } catch {
+    if (link) window.prompt("Copia el enlace de invitación.", url.href);
+    else {
+      const range = document.createRange();
+      range.selectNodeContents(ne("my-code"));
+      window.getSelection()?.removeAllRanges();
+      window.getSelection()?.addRange(range);
+    }
+  }
+}
+
+function K8() {
+  const body = ne("sheet-body");
+  body.dataset.kind = "pair";
+  body.dataset.rendered = "";
+  body.innerHTML = `
+    <p id="pair-notice" class="pair-status" role="status" hidden></p>
     <div class="pair-grid">
-      <div class="pair-panel"><span class="pair-label">Tu c\xF3digo</span><div class="pair-code"><code id="my-code"></code><button class="secondary" id="copy-code" type="button">${uo("copy",14)}Copiar</button></div><div class="pair-actions"><button type="button" id="copy-link" class="secondary">Copiar enlace</button><button type="button" id="new-code" class="secondary">Cambiar mi c\xF3digo</button></div></div>
-      <div class="pair-panel"><label class="pair-label" for="join-code">C\xF3digo de tu pareja</label><form class="pair-form" id="join-form"><input id="join-code" placeholder="ABCDE-23456" maxlength="13" autocapitalize="characters" autocomplete="off" required><button class="secondary" type="submit">Unirme</button></form><p>Sirve en los dos sentidos: escribe su c\xF3digo o dale el tuyo. Comparten el tibur\xF3n de quien ya tenga uno.</p></div>
+      <section class="pair-panel" aria-labelledby="share-title">
+        <h3 class="pair-label" id="share-title">Invitar a alguien</h3>
+        <p id="share-caption"></p>
+        <button class="secondary" type="button" id="create-invite">${uo("heart",14)}<span>Crear invitación</span></button>
+      </section>
+      <section class="pair-panel" aria-labelledby="join-title">
+        <h3 class="pair-label" id="join-title">Unirme con un código</h3>
+        <form class="pair-form" id="join-form">
+          <input id="join-code" aria-label="Código de invitación" placeholder="ABCDE-23456" maxlength="13" autocapitalize="characters" autocomplete="off" spellcheck="false" required>
+          <button class="secondary" type="submit">Unirme</button>
+        </form>
+        <p>Para vincularse por primera vez, los dos deben tener el juego abierto.</p>
+      </section>
     </div>
-    <h3 class="chat-title">Chat privado</h3>
-    <div id="chat-log" class="chat-log" role="log" aria-live="polite"></div>
-    <form class="chat-form" id="chat-form"><input id="chat-message" aria-label="Mensaje" maxlength="280" placeholder="Escribe a tu pareja\u2026" autocomplete="off"><button type="submit" class="primary">${uo("send",16)}Enviar</button></form>
-    <button class="secondary pair-end" type="button" id="disconnect-pair" hidden>Salir del v\xEDnculo</button>`,ne("copy-code").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(gc.code),ne("copy-code").textContent="Copiado"}catch{let r=window.getSelection(),e=document.createRange();e.selectNodeContents(ne("my-code")),r?.removeAllRanges(),r?.addRange(e)}}),ne("copy-link").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(gc.link);ne("copy-link").textContent="Enlace copiado"}catch{ne("pair-status").textContent=gc.link}}),ne("new-code").addEventListener("click",()=>{gc.regenerate();ne("my-code").textContent=gc.code}),ne("join-form").addEventListener("submit",r=>{r.preventDefault();let e=ne("join-code").value;if(!ao(e)){ne("pair-status").textContent="Escribe los 10 caracteres del c\xF3digo.";return}if(ao(e)!==ao($s.partnerCode)){let t;try{t=localStorage.getItem("plush-shark-last-pair")}catch{}ao(e)!==t&&(su=Qv());try{localStorage.setItem("plush-shark-last-pair",ao(e))}catch{}}gc.join(e)}),ne("chat-form").addEventListener("submit",r=>{r.preventDefault();let e=ne("chat-message");gc.sendChat(e.value)&&(e.value="")}),ne("disconnect-pair").addEventListener("click",()=>gc.disconnect())}function S3(){ne("my-code").textContent=gc.code,ne("pair-status").textContent=$s.message||"Enlaza dos navegadores con un c\xF3digo.",ne("pair-status").dataset.state=$s.status,ne("disconnect-pair").hidden=$s.role==="solo",ne("new-code").disabled=$s.role!=="solo",ne("join-code").disabled=$s.role!=="solo",ne("join-form").querySelector("button").disabled=$s.role!=="solo";let r=$s.status==="connected";ne("chat-message").disabled=!r,ne("chat-form").querySelector("button").disabled=!r,C3()}function C3(){let r=ne("chat-log");if(jy!=="pair"||!r)return;let e=iu().messages;if(r.replaceChildren(),!e.length){let t=document.createElement("p");t.className="empty",t.textContent=$s.status==="connected"?"Di hola.":"El chat se activa al conectarse.",r.append(t)}e.forEach(t=>{let s=document.createElement("p");s.className=`chat-msg ${t.from}`,s.textContent=t.text,r.append(s)}),r.scrollTop=r.scrollHeight}function Z8({type:r,name:moveName}){if(r==="meal-move"){yc(moveName);return}if(r==="error"){M3();return}let e=eS();r==="eat"&&bp===e&&(()=>{const demo=PS_demoMeal;Xy();if(demo)yc("Demostración completada");else if(_p({type:"eat"}))yc("¡Se comió el pececito!");Ai()})(),r==="feed-missed"&&bp&&(Xy(),Ai()),(r==="boop"||r==="groom")&&(xc||_p({type:"joy",points:r==="groom"?2:1}),yc(r==="groom"?"Pelaje peinado":"\xA1Boop!")),r==="dash"&&yc("\xA1All\xE1 va!"),r==="sleep"&&!xc&&_p({type:"rest"})}function M3(){let r=es;es=null,gp=!1,Xy(),ne("renderer-status").textContent="3D no disponible",ne("scene-failure").hidden=!1,Ai(),r&&queueMicrotask(()=>r.dispose())}ne("feed").addEventListener("click",()=>{const pet=Wy(iu()),demo=!!xc||!pet;if(bp||(!demo&&pet?.remaining))return;if(!es){if(!demo&&_p({type:"eat"}))yc("¡Alimentado!");return}if(!gp)return;if(es.feed()!==false){bp=eS();PS_demoMeal=demo;yc(demo?"Demostración de alimentación":"¡A por el pececito!");Ai()}});
+    <div id="pair-links" class="care-switcher" aria-label="Mis vínculos"></div>
+    <section id="pair-detail" class="care-detail" aria-labelledby="pair-animal" hidden>
+      <h3 id="pair-animal"></h3>
+      <p class="pair-status" id="pair-status" role="status"></p>
+      <div id="pair-invite" hidden>
+        <div class="pair-code">
+          <code id="my-code"></code>
+          <button class="secondary" id="copy-code" type="button">${uo("copy",14)}Copiar código</button>
+          <button class="secondary" id="copy-link" type="button">Copiar enlace</button>
+        </div>
+      </div>
+      <div id="pair-active" hidden>
+        <button class="secondary" id="visit-pair" type="button">${uo("heart",14)}Ir al hábitat</button>
+        <h4 class="chat-title">Chat privado</h4>
+        <div id="chat-log" class="chat-log" role="log" aria-live="polite"></div>
+        <form class="chat-form" id="chat-form">
+          <input id="chat-message" aria-label="Mensaje" maxlength="280" placeholder="Escribe un mensaje…" autocomplete="off">
+          <button type="submit" class="primary">${uo("send",16)}Enviar</button>
+        </form>
+      </div>
+      <button class="secondary pair-end" type="button" id="disconnect-pair"></button>
+    </section>`;
+  ne("create-invite").addEventListener("click", PS_invite);
+  ne("join-form").addEventListener("submit", event => {
+    event.preventDefault();
+    PS_joinInvitation(ne("join-code").value);
+  });
+  ne("pair-links").addEventListener("click", event => {
+    const button = event.target.closest("[data-pair-link]");
+    if (!button) return;
+    PS_selectedLink = button.dataset.pairLink;
+    PS_pairNotice = "";
+    ne("chat-message").value = "";
+    S3();
+    ne("pair-links").querySelector('[aria-pressed="true"]')?.focus();
+  });
+  ne("copy-code").addEventListener("click", () => PS_copyInvite(false));
+  ne("copy-link").addEventListener("click", () => PS_copyInvite(true));
+  ne("visit-pair").addEventListener("click", () => PS_visitShared(PS_selectedLink));
+  ne("disconnect-pair").addEventListener("click", PS_endInvitation);
+  ne("chat-form").addEventListener("submit", event => {
+    event.preventDefault();
+    const input = ne("chat-message");
+    const text = input.value.trim().slice(0, o3);
+    if (text && PS_connections.get(PS_selectedLink)?.chat(text) && PS_addChat(PS_selectedLink, "me", text)) input.value = "";
+  });
+}
+
+function S3() {
+  const notice = ne("pair-notice");
+  notice.hidden = !PS_pairNotice;
+  notice.textContent = PS_pairNotice;
+  const invites = Object.entries(lo.care.links).filter(([, record]) => !record.left);
+  if (!invites.some(([code]) => code === PS_selectedLink)) PS_selectedLink = invites[0]?.[0] ?? "";
+  const record = lo.care.links[PS_selectedLink];
+  const personal = !!lo.active && !xc && !PS_guestView();
+  const invite = PS_localInvitation();
+  ne("share-caption").textContent = personal ? `Solo compartirás a ${mc[lo.active].name}.` : "Abre el hábitat de un animal tuyo para invitar a alguien.";
+  ne("create-invite").disabled = !personal;
+  ne("create-invite").lastElementChild.textContent = invite
+    ? (lo.care.links[invite].token ? "Ver vínculo" : "Ver invitación")
+    : "Crear invitación";
+  const list = ne("pair-links");
+  list.hidden = invites.length < 2;
+  const tabs = invites.map(([code, item]) =>
+    `<button class="secondary" type="button" data-pair-link="${code}" aria-pressed="${code === PS_selectedLink}">${item.variant ? mc[item.variant].name : Kv(code)}${item.role === "host" && !item.token ? " · invitación" : ""}</button>`
+  ).join("");
+  if (list.dataset.rendered !== tabs) {
+    list.dataset.rendered = tabs;
+    list.innerHTML = tabs;
+  }
+  ne("pair-detail").hidden = !record;
+  if (!record) return;
+  if (ne("pair-detail").dataset.link !== PS_selectedLink) {
+    ne("chat-message").value = "";
+    ne("pair-detail").dataset.link = PS_selectedLink;
+  }
+  const active = record.role === "host" ? !!record.token : !!record.variant;
+  const connection = PS_connections.get(PS_selectedLink);
+  const online = connection?.phase === "connected";
+  const copying = record.role === "host" && !active;
+  ne("pair-animal").textContent = record.variant
+    ? `${mc[record.variant].name} · ${mc[record.variant].type}`
+    : `Invitación ${Kv(PS_selectedLink)}`;
+  const status = ne("pair-status");
+  const message = PS_pairStatus(PS_selectedLink, record);
+  if (status.textContent !== message) status.textContent = message;
+  status.dataset.state = connection?.phase ?? "waiting";
+  ne("pair-invite").hidden = !copying;
+  ne("my-code").textContent = copying ? Kv(PS_selectedLink) : "";
+  ne("copy-code").disabled = connection?.phase !== "listening";
+  ne("copy-link").disabled = ne("copy-code").disabled;
+  ne("copy-link").hidden = location.protocol === "file:";
+  ne("pair-active").hidden = !active;
+  ne("disconnect-pair").textContent = active ? "Terminar vínculo" : "Cancelar invitación";
+  ne("chat-message").disabled = !online;
+  ne("chat-form").querySelector("button").disabled = !online;
+  C3();
+}
+
+function C3() {
+  const log = ne("chat-log");
+  if (jy !== "pair" || !log) return;
+  const messages = lo.care.links[PS_selectedLink]?.messages ?? [];
+  const online = PS_connections.get(PS_selectedLink)?.phase === "connected";
+  const key = JSON.stringify([PS_selectedLink, online, messages]);
+  if (log.dataset.rendered === key) return;
+  log.dataset.rendered = key;
+  log.replaceChildren();
+  if (!messages.length) {
+    const empty = document.createElement("p");
+    empty.className = "empty";
+    empty.textContent = online ? "Di hola." : "El chat se activa al conectarse.";
+    log.append(empty);
+  }
+  for (const { from, text } of messages) {
+    const line = document.createElement("p");
+    line.className = `chat-msg ${from}`;
+    line.textContent = text;
+    log.append(line);
+  }
+  log.scrollTop = log.scrollHeight;
+}
+
+function PS_startSharedCare() {
+  PS_syncConnections();
+  ne("stage-shared").addEventListener("click", () => PS_openPair());
+  ne("shared-cards").addEventListener("click", event => {
+    const button = event.target.closest("[data-visit-shared]");
+    if (button) PS_visitShared(button.dataset.visitShared);
+  });
+  const wake = () => PS_connections.forEach(connection => connection.wake());
+  window.addEventListener("online", wake);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) wake();
+  });
+  window.addEventListener("pagehide", () => PS_connections.forEach(connection => connection.stop()));
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) PS_connections.forEach(connection => connection.start());
+  });
+  const code = ao(/^#pareja=([A-Za-z0-9-]+)$/.exec(location.hash)?.[1]);
+  if (code) {
+    try { history.replaceState(null, "", location.href.split("#")[0]); } catch {}
+    PS_openPair(lo.care.links[code] ? code : "");
+    if (!lo.care.links[code]) ne("join-code").value = Kv(code);
+  }
+}
+
+var xp = { fur: .75, speed: .5, palette: Jv.natural }, H8 = "ocean", lo = PS_loadGame();
+var xc = null, es = null, gp = false, qy = "", nN = null, rN = null, oN = "", bp = null;
+var yp = false, jy = null, y3, x3;
+
+function cN(message) {
+  const toast = ne("toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(x3);
+  x3 = setTimeout(() => toast.classList.remove("show"), 3000);
+}
+
+function yc(message) {
+  const feedback = ne("stage-feedback");
+  feedback.textContent = message;
+  feedback.classList.add("show");
+  clearTimeout(y3);
+  y3 = setTimeout(() => feedback.classList.remove("show"), 2900);
+}
+
+function PS_viewPalette() {
+  return (!xc && PS_guestView()?.snapshot.palette) || PS_palFor(eS());
+}
+
+function tS(palette) {
+  H8 = palette;
+  xp.palette = Jv[palette];
+  ne("palette-label").textContent = xp.palette.name;
+  for (const swatch of ne("swatches").querySelectorAll("button")) {
+    swatch.setAttribute("aria-pressed", String(swatch.dataset.palette === palette));
+  }
+  es?.setSettings(xp);
+}
+
+for (const [id, palette] of Object.entries(Jv)) {
+  const swatch = document.createElement("button");
+  swatch.type = "button";
+  swatch.className = "swatch";
+  swatch.style.setProperty("--palette", palette.top);
+  swatch.dataset.palette = id;
+  swatch.setAttribute("aria-label", palette.name);
+  swatch.innerHTML = uo("check", 15);
+  swatch.addEventListener("click", () => {
+    if (!xc && PS_guestView()) return;
+    PS_savePal(id);
+    tS(id);
+    if (!xc) PS_connections.get(PS_hereKey())?.update();
+  });
+  ne("swatches").append(swatch);
+}
+
+function T3() {
+  for (const control of ["fur", "speed"]) {
+    const value = Number(ne(control).value);
+    xp[control] = value / 100;
+    ne(control + "-value").textContent = value + "%";
+  }
+  es?.setSettings(xp);
+}
+
+for (const control of ["fur", "speed"]) ne(control).addEventListener("input", T3);
+PS_restore();
+let PS_demoMeal = false;
+
+function Xy() {
+  bp = null;
+  PS_demoMeal = false;
+}
+
+function uN(combing) {
+  yp = combing;
+  ne("comb").setAttribute("aria-pressed", String(yp));
+  ne("stage").classList.toggle("is-comb", yp);
+  es?.setTool(yp ? "comb" : "hand");
+}
+
+function j8(mode, variant, pet, game) {
+  const habitat = PS_habitatKey();
+  const key = `${variant}:${mode}:${habitat}`;
+  if (key !== qy) {
+    const [beforeVariant, beforeMode, beforeHabitat] = qy.split(":");
+    if (beforeVariant !== variant) es?.setVariant(variant);
+    if (qy) Xy();
+    qy = key;
+    if (mode === "pet" && beforeMode === "egg" && beforeVariant === variant && beforeHabitat === habitat) {
+      if (!es?.hatch()) es?.setMode(mode);
+      yc(`¡Nació ${mc[variant].name}!`);
+    } else es?.setMode(mode);
+    if (mode === "egg") uN(false);
+  }
+  const size = mode === "pet" ? pet.multiplier : 1;
+  if (rN !== size) {
+    rN = size;
+    es?.setGrowth(size);
+  }
+  const decor = mode === "pet" ? game.decor : null;
+  if (nN !== decor) {
+    nN = decor;
+    es?.setDecor?.(decor);
+  }
+  PS_sync(game);
+}
+
+function Ai() {
+  const game = iu();
+  const pet = Wy(game);
+  const variant = eS();
+  const species = mc[variant];
+  const mode = xc || !pet ? "preview" : pet.remaining > 0 ? "egg" : "pet";
+  const guest = !xc && PS_guestView();
+  ne("coins").textContent = lo.coins.toLocaleString("es-GT");
+  ne("stage-title").textContent = mode === "egg" ? `Incubando a ${species.name}` :
+    mode === "pet" ? species.name : `Vista previa de ${species.name}`;
+  ne("hatch-status").hidden = mode !== "egg";
+  ne("stage-tip").hidden = mode === "egg" || !gp;
+  if (mode === "egg") {
+    const seconds = Math.ceil(pet.remaining / 1000);
+    ne("countdown").textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+    ne("hatch-progress").value = 60 - seconds;
+  }
+  ne("stage-tip").lastElementChild.textContent = yp ? "Pasa el peine por el pelaje." : mode === "preview"
+    ? `Toca el agua para llamar a ${species.name}, arrástralo o toca su nariz.`
+    : "Toca el agua para llamarlo. Arrástralo o tira de su cola.";
+  ne("species-name").textContent = PS_TRAITS[variant].name;
+  ne("species-detail").textContent = PS_TRAITS[variant].detail;
+  ne("dash").lastChild.textContent = PS_TRAITS[variant].action;
+  ne("feed").disabled = mode === "egg" || !!bp || (mode === "preview" ? !es || !gp : !!es && !gp);
+  ne("feed").lastChild.textContent = mode === "preview" ? "Probar alimentación" : "Alimentar";
+  for (const control of ["comb", "dash"]) ne(control).disabled = !gp || mode === "egg";
+  for (const swatch of ne("swatches").querySelectorAll("button")) swatch.disabled = !!guest;
+  const palette = PS_viewPalette();
+  if (palette !== H8) tS(palette);
+  j8(mode, variant, pet, game);
+  const growth = ne("growth").lastElementChild;
+  if (mode === "pet") {
+    growth.firstElementChild.textContent = pet.level === 1 ? "Cría" : pet.level === 2 ? "Juvenil" : "Adulto";
+    growth.lastElementChild.textContent = `${pet.meals} ${pet.meals === 1 ? "comida" : "comidas"} · Ánimo ${pet.joy}% · Energía ${Math.round(pet.energy ?? 80)}%${lo.extras ? ` · ${lo.extras} extra` : ""}`;
+  } else {
+    growth.firstElementChild.textContent = mode === "egg" ? "En incubación" : "Vista previa";
+    growth.lastElementChild.textContent = mode === "egg" ? "El huevo ya está calentito." : "Elige un huevo para empezar.";
+  }
+  const eggsKey = JSON.stringify([lo.active, Object.keys(lo.pets), lo.hammerUnlocked, lo.unlocked, lo.coins, !!guest]);
+  if (eggsKey !== oN) {
+    oN = eggsKey;
+    Y8(lo);
+  }
+  PS_renderShared();
+  if (jy === "shop") dN();
+}
+
+function v3() {
+  h3({ onComplete(result) {
+    if (_p({ type: "game", ...result })) {
+      cN(result.unlocked ? "¡Ya puedes adoptar el huevo martillo!" : `Ganaste ${result.coins} conchas.`);
+    }
+  } });
+}
+
+ne("play-pearls").addEventListener("click", v3);
+ne("open-shop").addEventListener("click", () => hN("shop"));
+ne("wallet-button").addEventListener("click", () => hN("shop"));
+ne("open-pair").addEventListener("click", () => PS_openPair());
+ne("close-sheet").addEventListener("click", () => ne("sheet").close());
+ne("sheet").addEventListener("close", () => { jy = null; });
+
+function PS_finishMeal(message) {
+  if (!_p({ type: "eat" })) return;
+  const waiting = PS_guestView() && PS_connections.get(lo.care.view)?.phase !== "connected";
+  yc(waiting ? "Cuidado guardado. Se sincronizará cuando se conecten." : message);
+}
+
+function Z8({ type, name }) {
+  if (type === "meal-move") { yc(name); return; }
+  if (type === "error") { M3(); return; }
+  if (type === "eat" && bp === PS_habitatKey()) {
+    const demo = PS_demoMeal;
+    Xy();
+    if (demo) yc("Demostración completada");
+    else PS_finishMeal("¡Se comió el pececito!");
+    Ai();
+  }
+  if (type === "feed-missed" && bp) { Xy(); Ai(); }
+  if (type === "boop" || type === "groom") {
+    if (!xc) _p({ type: "joy", points: type === "groom" ? 2 : 1 });
+    yc(type === "groom" ? "Pelaje peinado" : "¡Boop!");
+  }
+  if (type === "dash") yc("¡Allá va!");
+  if (type === "sleep" && !xc) _p({ type: "rest" });
+}
+
+function M3() {
+  const scene = es;
+  es = null;
+  gp = false;
+  Xy();
+  ne("renderer-status").textContent = "3D no disponible";
+  ne("scene-failure").hidden = false;
+  Ai();
+  if (scene) queueMicrotask(() => scene.dispose());
+}
+
+ne("feed").addEventListener("click", () => {
+  const pet = Wy(iu());
+  const demo = !!xc || !pet;
+  if (bp || !demo && pet?.remaining) return;
+  if (!es) {
+    if (!demo) PS_finishMeal("¡Alimentado!");
+    return;
+  }
+  if (gp && es.feed() !== false) {
+    bp = PS_habitatKey();
+    PS_demoMeal = demo;
+    yc(demo ? "Demostración de alimentación" : "¡A por el pececito!");
+    Ai();
+  }
+});
+
 ne("habitat-clean").addEventListener("click",()=>{if(es?.cleanHabitat()){yc("Hábitat limpio · Las algas se retiran y los cangrejos se alejan.")}else yc("El hábitat 3D no está disponible.")});
 ne("comb").addEventListener("click",()=>{uN(!yp),Ai()});ne("dash").addEventListener("click",()=>es?.dash());Ai();var b3=-1;setInterval(()=>{let r=Math.floor(Date.now()/1e3);b3!==r&&(b3=r,Ai())},125);document.addEventListener("visibilitychange",()=>{document.hidden||Ai()});/* ===== Persistencia de personalización ===== */
 function PS_prefs(){if(!PS_prefs.c){try{PS_prefs.c=JSON.parse(localStorage.getItem("plush-shark-prefs-v1"))||{}}catch{PS_prefs.c={}}}return PS_prefs.c}
@@ -3787,7 +4624,7 @@ function PS_saveSliders(){const P=PS_prefs();for(const k of["fur","speed"])P[k]=
 function PS_restore(){
   const P=PS_prefs();if(P.textureV8!==true){if(Number.isFinite(P.fur))P.fur=100-P.fur;P.textureV8=true;PS_save()}if(Object.hasOwn(P,"firmness")){delete P.firmness;PS_save()}
   for(const k of["fur","speed"]){const v=P[k];if(Number.isFinite(v)&&v>=0&&v<=100)ne(k).value=v}
-  T3();tS(PS_palFor(eS()));
+  T3();tS(PS_viewPalette());
   for(const k of["fur","speed"])ne(k).addEventListener("input",PS_saveSliders);
 }
 /* ===== Escena: noche, tema y accesorio ===== */
@@ -3813,7 +4650,7 @@ function PS_sync(s){
 /* ===== Tarjetas de huevo (6 especies) ===== */
 function Y8(r){
   ne("egg-cards").innerHTML=Object.entries(mc).map(([e,t])=>{
-    let s=!!r.pets[e],un=PS_isUnlocked(r,e),n=r.active===e,o=t.motto,a;
+    let s=!!r.pets[e],un=PS_isUnlocked(r,e),n=r.active===e&&!PS_guestView(),o=t.motto,a;
     if(!un&&t.unlock==="game"){o="Desbloquéalo con 8 perlas en el minijuego.";a=`<button type="button" class="secondary egg-unlock">${uo("lock",14)}Jugar para desbloquear</button>`}
     else if(!un){o=`Disponible en la tienda por ${t.price} conchas.`;a=`<button type="button" class="secondary egg-buy" data-buyegg="${e}" ${r.coins<t.price?"disabled":""}>${uo("coin",14)}Comprar · ${t.price}</button>`}
     else a=`<button type="button" class="primary" id="adopt-${e}" data-adopt="${e}">${uo(s?"check":"egg",14)}${s?"Ir al hábitat":"Adoptar huevo"}</button>`;
@@ -3827,7 +4664,7 @@ function Y8(r){
 }
 /* ===== Tienda de la marea 2.0 ===== */
 function dN(){
-  let r=iu(),e=Wy(r),can=!!(e&&!e.remaining);
+  let r=lo,e=Wy(r),can=!!(e&&!e.remaining);
   ne("sheet-body").dataset.kind="shop";
   let key=JSON.stringify([r.coins,r.owned,r.decor,r.equipped,r.theme,can]);
   if(ne("sheet-body").dataset.rendered===key)return;
@@ -3927,7 +4764,7 @@ PS_refreshDaylight();setInterval(PS_refreshDaylight,5000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)PS_refreshDaylight(es,true)});
 window.addEventListener("pageshow",()=>PS_refreshDaylight(es,true));
 ne("play-jelly").addEventListener("click",()=>PS_jelly({onComplete(r){_p({type:"jelly",...r})&&cN(`Ganaste ${r.coins} conchas.`),Ai()}}));
-(()=>{let m=/pareja=([A-Za-z0-9-]+)/.exec(location.hash||"");if(m){let c=ao(m[1]);c&&setTimeout(()=>{hN("pair");let i=ne("join-code");i&&(i.value=Kv(c));gc.join(c)},700)}})();
+PS_startSharedCare();
 $D(ne("scene"),{initialVariant:eS(),onEvent:Z8,onRenderer:r=>{ne("renderer-status").textContent=r}}).then(r=>{es=r,gp=!0,qy="",rN=null,nN=null,es.setSettings(xp),PS_onScene(r),Ai()}).catch(r=>{console.error("No se pudo iniciar el 3D",r),M3()});})();
 
 </script>
