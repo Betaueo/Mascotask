@@ -4696,13 +4696,11 @@ function PS_gardenState(value) {
   };
 }
 
+const PS_BED=[1,7,11];
 function PS_newPlot(g) {
-  const sites=PS_REEF_PATCHES,occupied=new Set(g.plots),previous=sites[g.lastPlot];
-  // Start elsewhere every planting and keep the growing colonies on separate rocks.
-  for(const gap of [1.5,.85,0])for(let i=0;i<sites.length;i++){
-    const id=(g.lastPlot+5+i+sites.length)%sites.length,p=sites[id];
-    if(id!==g.lastPlot&&id!==g.servedPlot&&!occupied.has(id)&&(!previous||Math.hypot(p.x-previous.x,p.z-previous.z)>=gap)&&g.plots.every(other=>Math.hypot(p.x-sites[other].x,p.z-sites[other].z)>=gap))return id;
-  }
+  const used=new Set(g.plots);
+  for(const id of PS_BED)if(!used.has(id))return id;
+  return g.lastPlot;
 }
 function PS_newPet(variant, now) {
   const pet = { hatchAt: now + p3, rations: 0, meals: 0, joy: 68, energy: 80, fedAt: 0 };
@@ -5185,13 +5183,13 @@ var u3=[[.5,"pearl"],[.27,"pearl"],[.65,"pearl"],[.77,"gold"],[.36,"pearl"],[.56
 reef:{name:"Nilo",type:"Tiburón de arrecife",title:"Huevo de arrecife",motto:"Curioso, suave y siempre listo para nadar.",palette:"ocean"},
 seabunny:{name:"Nube",type:"Conejito de mar",title:"Huevo de Nube",motto:"Un conejito de mar que rastrea esponjas entre las rocas.",palette:"natural",habitat:"spongeReef",unlock:"shop",price:230},
 hammer:{name:"Bruma",type:"Tiburón martillo",title:"Huevo martillo",motto:"Dos ojos enormes y un corazón de peluche.",palette:"lilac",unlock:"game"},
-whale:{name:"Coco",type:"Tiburón ballena",title:"Huevo ballena",motto:"Gigante, tranquilo y lleno de lunares.",palette:"ocean",unlock:"shop",price:80},
-goblin:{name:"Pipo",type:"Tiburón duende",title:"Huevo duende",motto:"Un hocico larguísimo y mucha curiosidad.",palette:"peach",unlock:"shop",price:90},
-fox:{name:"Zorri",type:"Tiburón zorro",title:"Huevo zorro",motto:"Una cola enorme que dibuja el agua.",palette:"lilac",unlock:"shop",price:85},
-manta:{name:"Luna",type:"Manta raya",title:"Huevo de manta",motto:"Vuela bajo el agua con alas de peluche.",palette:"ocean",unlock:"shop",price:120},
- tiger:{name:"Taro",type:"Tiburón tigre",title:"Huevo tigre",motto:"Rayas de océano, fuerza tranquila y una gran curiosidad.",palette:"natural",unlock:"shop",price:105},
- dolphin:{name:"Kai",type:"Delfín nariz de botella",title:"Cápsula delfín",motto:"Juguetón, inteligente y veloz; explora con su sonar.",palette:"natural",unlock:"shop",price:110},
- turtle:{name:"Nerea",type:"Tortuga marina verde",title:"Huevo de tortuga",motto:"Aventurera tranquila, de caparazón verde oliva y aletas elegantes.",palette:"natural",unlock:"shop",price:115}
+whale:{name:"Coco",type:"Tiburón ballena",title:"Huevo ballena",motto:"Gigante, tranquilo y lleno de lunares.",palette:"ocean",unlock:"shop",price:230},
+goblin:{name:"Pipo",type:"Tiburón duende",title:"Huevo duende",motto:"Un hocico larguísimo y mucha curiosidad.",palette:"peach",unlock:"shop",price:230},
+fox:{name:"Zorri",type:"Tiburón zorro",title:"Huevo zorro",motto:"Una cola enorme que dibuja el agua.",palette:"lilac",unlock:"shop",price:230},
+manta:{name:"Luna",type:"Manta raya",title:"Huevo de manta",motto:"Vuela bajo el agua con alas de peluche.",palette:"ocean",unlock:"shop",price:230},
+ tiger:{name:"Taro",type:"Tiburón tigre",title:"Huevo tigre",motto:"Rayas de océano, fuerza tranquila y una gran curiosidad.",palette:"natural",unlock:"shop",price:230},
+ dolphin:{name:"Kai",type:"Delfín nariz de botella",title:"Cápsula delfín",motto:"Juguetón, inteligente y veloz; explora con su sonar.",palette:"natural",unlock:"shop",price:230},
+ turtle:{name:"Nerea",type:"Tortuga marina verde",title:"Huevo de tortuga",motto:"Aventurera tranquila, de caparazón verde oliva y aletas elegantes.",palette:"natural",unlock:"shop",price:230}
 },
 Jv={natural:{name:"Color natural",top:"#566e78",belly:"#e9e6d9",accent:"#243e4b",natural:true},ocean:{name:"Azul océano",top:"#639fb4",belly:"#fff0db",accent:"#47798f"},lilac:{name:"Lavanda",top:"#a094c6",belly:"#fff3e8",accent:"#76659c"},mint:{name:"Menta",top:"#8ab7a0",belly:"#fff2de",accent:"#588a72"},peach:{name:"Melocotón",top:"#d89181",belly:"#fff0dc",accent:"#a2635c"}},
 Zv={
@@ -5210,7 +5208,13 @@ co=(r,e=1e5)=>Number.isFinite(r)?Math.floor(Math.min(e,Math.max(0,r))):0,
 f3=r=>typeof r=="string"&&Object.hasOwn(mc,r);
 function PS_isUnlocked(r,v){return v==="reef"||(v==="hammer"?!!r.hammerUnlocked:(r.unlocked||[]).includes(v))}
 function W8(r,e,variant){return!r||typeof r!="object"||!Number.isFinite(r.hatchAt)?null:{hatchAt:Math.max(0,Math.min(e+p3,r.hatchAt)),rations:co(r.rations,Number.MAX_SAFE_INTEGER),meals:co(r.meals),joy:co(r.joy,100),energy:Number.isFinite(r.energy)?Math.min(100,Math.max(0,r.energy)):80,fedAt:Number.isFinite(r.fedAt)?Math.min(e,r.fedAt):0,...(PS_usesGarden(variant)?{garden:PS_gardenState(r.garden)}:{})}}
-function sN(r,e=Date.now()){
+function PS_foldExtras(st){
+  if(!st||!st.extras)return st;
+  const v=st.active,p=v&&st.pets[v];
+  return{...st,extras:0,pets:p?{...st.pets,[v]:{...p,rations:p.rations+st.extras}}:st.pets};
+}
+function sN(r,e){return PS_foldExtras(PS_sN0(r,e))}
+function PS_sN0(r,e=Date.now()){
 if(!r||r.version!==1)return Qv();
 let t={};for(let o of Object.keys(mc)){let a=W8(r.pets?.[o],e,o);a&&(t[o]=a)}
 let s=f3(r.active)&&t[r.active]?r.active:Object.keys(t)[0]??null,
