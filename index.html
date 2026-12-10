@@ -1067,7 +1067,8 @@ h1,h2,h3,p{margin:0}
           <div class="reef-actions">
             <button type="button" class="primary" id="reef-adopt" data-icon-text="egg">Comprar huevo</button>
             <button type="button" class="primary" id="reef-vent" data-reef-care="reefVent" data-icon-text="wave">Iniciar incubación</button>
-            <button type="button" class="secondary" id="reef-plant" data-reef-care="reefPlant" data-icon-text="seed">Cultivar esponja</button>
+            <button type="button" class="secondary" id="reef-shop" data-icon-text="basket">Comprar alimento</button>
+            <button type="button" class="secondary" id="reef-plant" data-reef-care="reefPlant" data-icon-text="seed">Plantar esqueje</button>
             <button type="button" class="secondary" id="reef-graze" data-reef-care="reefGraze" data-icon-text="leaf">Ofrecer esponja</button>
             <button type="button" class="secondary" id="reef-explore" data-reef-care="reefExplore" data-icon-text="eye">Explorar</button>
             <button type="button" class="secondary" id="reef-shelter" data-reef-care="reefShelter" data-icon-text="shell">Refugiarse</button>
@@ -2695,7 +2696,9 @@ function PS_reefHeight(x,z) {
     .26*Math.min(1,Math.max(0,z-1.35))-.23*Math.min(1,Math.max(0,-2.2-z));
 }
 const PS_REEF_PATCHES=[
-  {x:-1.42,z:-.38}, {x:2.32,z:.82}, {x:-3.04,z:.88}
+  {x:-1.42,z:-.38}, {x:2.32,z:.82}, {x:-3.04,z:.88}, {x:.72,z:-1.08},
+  {x:-2.78,z:-.79}, {x:3.32,z:1.30}, {x:-.65,z:1.25}, {x:2.01,z:-.02},
+  {x:-3.55,z:-.96}, {x:.65,z:.67}, {x:-1.82,z:.58}, {x:3.21,z:-.33}
 ];
 const PS_REEF_LEDGE={x:1.50,z:-.39};
 const PS_REEF_COLONIES=[[-2.18,-1.17,.73],[-3.47,-.20,.61],[3.10,.30,.64],[2.78,-1.52,.70],[-.52,-1.67,.51],[3.50,-.97,.74],[-3.66,1.43,.59]];
@@ -2768,10 +2771,10 @@ function PS_reefLife(rng) {
   const ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x);};
   const approach=(a,b,f)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*f;
   const pose={crawl:0,tuck:0,scan:0,nod:0};
-  const s={x:nest.x,z:nest.z,heading:2.9,t:0,flow:0,state:"sense",pose,mode:"egg",stock:2,
+  const s={x:nest.x,z:nest.z,heading:2.9,t:0,flow:0,state:"sense",pose,mode:"egg",plots:[],lastPlot:-1,servedPlot:-1,
     growth:.77,speed:.5,adult:false,scope:null,revision:-1,vent:0,sprout:0,birth:3,visitor:null,clutch:null,offering:false};
   let route=[],goal=nest,pause=0,age=0,heat=.35,exposure=0,lastPatch=-1,tideMark=0;
-  let nextVisit=95, laidAt=0,offeredPatch=null;
+  let nextVisit=95, laidAt=0;
   const creek={x:.7,z:1.26}, meeting={x:-.15,z:1.10};
   function state(id,seconds=0){s.state=id;age=0;pause=seconds;}
   function go(id,point){
@@ -2779,7 +2782,7 @@ function PS_reefLife(rng) {
   }
   function reset(identity){
     s.scope=identity;s.revision=-1;s.x=nest.x;s.z=nest.z;s.heading=2.9;s.t=0;s.birth=3;s.vent=0;s.sprout=0;
-    s.visitor=null;s.clutch=null;s.offering=false;offeredPatch=null;nextVisit=78+34*rng();
+    s.visitor=null;s.clutch=null;s.offering=false;nextVisit=78+34*rng();
     lastPatch=-1;heat=.52;exposure=0;tideMark=0;laidAt=0;
     go("ridge",{x:-1.13,z:-.42});
   }
@@ -2790,8 +2793,8 @@ function PS_reefLife(rng) {
   }
   function findFood(){
     let best=0,score=-Infinity;
-    PS_REEF_PATCHES.forEach((p,i)=>{
-      const v=localOdor(s.x,s.z,p)+(i===lastPatch?-.75:0);
+    s.plots.forEach(i=>{
+      const p=PS_REEF_PATCHES[i],v=localOdor(s.x,s.z,p)+(i===lastPatch?-.75:0);
       if(v>score){score=v;best=i;}
     });
     lastPatch=best;go("trail",PS_REEF_PATCHES[best]);
@@ -2803,7 +2806,7 @@ function PS_reefLife(rng) {
     }
     if(s.visitor&&!s.visitor.leaving){go("meet",meeting);return;}
     if(exposure>1.2){go("shelter",PS_REEF_LEDGE);return;}
-    if(heat>.57){findFood();return;}
+    if(heat>.57&&s.plots.length){findFood();return;}
     const options=[PS_REEF_PATCHES[0],PS_REEF_PATCHES[1],PS_REEF_PATCHES[2],creek,{x:.56,z:-1.19}];
     const far=options.filter(p=>Math.hypot(p.x-s.x,p.z-s.z)>1.65);
     go("ridge",far[Math.floor(rng()*far.length)]||creek);
@@ -2817,14 +2820,14 @@ function PS_reefLife(rng) {
     if(id==="hatch"){s.mode="pet";s.birth=0;s.x=nest.x;s.z=nest.z;go("ridge",{x:-1.13,z:-.42});return;}
     if(s.mode==="egg")return;
     if(id==="reefPlant"){s.sprout=2.3;return;}
-    if(id==="reefGraze"){leaveVisitor();offeredPatch=PS_REEF_PATCHES[0];s.offering=true;go("trail",offeredPatch);}
+    if(id==="reefGraze"&&PS_REEF_PATCHES[s.servedPlot]){leaveVisitor();s.offering=true;go("trail",PS_REEF_PATCHES[s.servedPlot]);}
     if(id==="reefExplore"){leaveVisitor();s.offering=false;go("ridge",s.x<0?PS_REEF_PATCHES[1]:PS_REEF_PATCHES[0]);}
     if(id==="reefShelter"){leaveVisitor();s.offering=false;go("shelter",PS_REEF_LEDGE);}
     if(id==="touch"){s.offering=false;leaveVisitor();route=[];state("touch",1.5);}
   }
   function arrive() {
     switch(s.state){
-      case "trail": state("graze",4.8+4*rng());break;
+      case "trail": if(s.offering)state("graze",4.8+4*rng());else{heat=.22;state("sense",1.1);}break;
       case "shelter": exposure=0;state("rest",3+2*rng());break;
       case "meet":
         if(s.visitor&&!s.visitor.leaving){state("pair",4.6);break;}
@@ -2910,13 +2913,18 @@ function PS_reefLife(rng) {
   return {s,step,play,
     sync(pet,identity){
       if(identity!==s.scope)reset(identity);
-      const g=pet?.garden;s.stock=g?.buds??3;s.adult=(g?.cycles??0)>=3;
+      const g=pet?.garden;s.plots=g?.plots??[];s.lastPlot=g?.lastPlot??-1;
+      s.servedPlot=g?.servedPlot??-1;s.adult=(g?.cycles??0)>=3;
       if(g&&s.revision>=0&&g.revision!==s.revision)play(g.lastAction);
       s.revision=g?.revision??-1;
     },
     mode(v){s.mode=v;},
     guide(x,z){if(s.mode!=="egg"){leaveVisitor();s.offering=false;go("guide",{x:clamp(x,-3.94,3.94),z:clamp(z,-1.60,1.60)});}},
-    get food(){return offeredPatch||PS_REEF_PATCHES[0];}
+    harvestSize(id){
+      if(s.offering&&id===s.servedPlot)return s.state==="graze"?clamp(pause/5.6,.08,1):1;
+      if(!s.plots.includes(id))return 0;
+      return id===s.lastPlot&&s.sprout>0?.12+.88*ease((2.3-s.sprout)/1.5):1;
+    }
   };
 }
 
@@ -2953,11 +2961,15 @@ function PS_flatReef(canvas,emit) {
       oval(bg,X,Y-h,r,r*.37,"#edbc91");oval(bg,X,Y-h,r*.66,r*.23,"#814f52");
     }
   }
-  for(const p of PS_REEF_PATCHES){
-    for(let j=0;j<62;j++){
-      const a=rng()*tau,r=Math.sqrt(rng()),x=p.x+.44*r*Math.cos(a),z=p.z+.25*r*Math.sin(a);
-      oval(bg,px(x),py(x,z)-1,3+rng()*4,2+rng()*2,j%4?"#c38c71":"#9c715e");
-    }
+  const spongeMarks=Array.from({length:62},()=>[rng()*tau,Math.sqrt(rng()),3+rng()*4,2+rng()*2]);
+  function drawSponges(){
+    PS_REEF_PATCHES.forEach((p,id)=>{
+      const size=life.harvestSize(id);if(!size)return;
+      for(let j=0;j<spongeMarks.length;j++){
+        const [a,r,w,h]=spongeMarks[j],x=p.x+.44*r*Math.cos(a+id)*size,z=p.z+.25*r*Math.sin(a+id)*size;
+        oval(ctx,px(x),py(x,z)-1,w*size,h*size,j%4?"#c38c71":"#9c715e");
+      }
+    });
   }
   for(const p of PS_REEF_WEEDS){
     const span=p.scale*17,spacing=p.scale*.25;
@@ -3050,7 +3062,7 @@ function PS_flatReef(canvas,emit) {
     zoom=w/(width*88);
     const limit=span*.25;viewX=egg?0:s.x-Math.max(-limit,Math.min(limit,s.x-focus));
     focus+=(viewX-focus)*(1-Math.exp(-2*dt));offX=w/2-zoom*px(focus);offY=h*.55-zoom*271;
-    ctx.fillStyle="#65a19b";ctx.fillRect(0,0,w,h);ctx.translate(offX,offY);ctx.scale(zoom,zoom);ctx.drawImage(base,0,0);
+    ctx.fillStyle="#65a19b";ctx.fillRect(0,0,w,h);ctx.translate(offX,offY);ctx.scale(zoom,zoom);ctx.drawImage(base,0,0);drawSponges();
     if(s.clutch)ribbon(s.clutch.x,s.clutch.z,.46,s.clutch.amount);
     if(egg||s.birth<1.6)drawEgg(egg?0:Math.min(1,s.birth/1.6));
     if(!egg&&s.birth>.32)animal(s.x,s.z,s.heading,.83*s.growth*(.28+.72*Math.min(1,s.birth/1.9)),s.pose,pal?.natural||!pal?"#fffcf3":pal.top);
@@ -3260,9 +3272,9 @@ function PS_reefGarden(T, canvas, emit) {
   }
   bake(wild,softmat);
   // Crusts grow directly on the rock. Pores are colored depressions in each sponge sheet.
-  const crusts=new T.Group();scene.add(crusts);
+  const crops=[];
   for(const [i,p] of PS_REEF_PATCHES.entries()){
-    const tones=["#e0a165","#d18f84","#b6979f"], tone=new T.Color(tones[i]),inner=new T.Color("#874e51");
+    const tones=["#e0a165","#d18f84","#b6979f"], tone=new T.Color(tones[i%tones.length]),inner=new T.Color("#874e51");
     const poreList=Array.from({length:28},()=>[(rng()-.5)*.88,(rng()-.5)*.55,.012+.020*rng()]);
     const geo=PS_surface(T,24,60,(u,v,c)=>{
       const a=v*tau,r=u*(1+.12*Math.sin(5*a+i)+.07*Math.sin(8*a));
@@ -3272,9 +3284,12 @@ function PS_reefGarden(T, canvas, emit) {
       c.copy(tone).lerp(inner,hollow*.93).multiplyScalar(.88+.1*Math.sin(a*7+r*3));
       return [p.x+dx,height(p.x+dx,p.z+dz)+.012+(.052-.034*hollow)*(1-u*u),p.z+dz];
     });
-    mesh(crusts,geo,softmat);
+    const crust=mesh(scene,geo,softmat),shoot=new T.Group();
+    const x=p.x+.17*Math.cos(i*2.39),z=p.z+.14*Math.sin(i*2.39);
+    shoot.position.set(x,height(x,z)+.025,z);scene.add(shoot);
+    sponge(shoot,0,0,0,.09,.18,tones[i%3]);sponge(shoot,-.076,0,-.055,.061,.13,tones[i%3]);
+    bake(shoot,softmat);crust.visible=shoot.visible=false;crops.push({crust,shoot});
   }
-  bake(crusts,softmat);
   const fronds=[];
   for(const {x:cx,z:cz,scale} of PS_REEF_WEEDS){
     const tuft=new T.Group();tuft.position.set(cx,height(cx,cz),cz);tuft.scale.setScalar(scale);scene.add(tuft);
@@ -3290,16 +3305,6 @@ function PS_reefGarden(T, canvas, emit) {
     }
     bake(tuft,organic);fronds.push(tuft);
   }
-  const buds=[];
-  for(let i=0;i<3;i++){
-    const x=PS_REEF_PATCHES[0].x-.13*i-.10,z=PS_REEF_PATCHES[0].z-.18-.080*i;
-    const group=new T.Group();group.position.set(x,height(x,z),z);scene.add(group);
-    sponge(group,0,0,0,.095,.19+.025*i,"#efad73");
-    sponge(group,-.074,0,-.061,.057,.132,"#e69d71");bake(group,softmat);buds.push(group);
-  }
-  const morsel=new T.Group();scene.add(morsel);
-  sponge(morsel,0,0,0,.082,.128,"#efb278");bake(morsel,softmat);morsel.visible=false;
-
   const bunny=PS_seaBunny(T,rng);scene.add(bunny.root);
   const eggModel=eR(T,"seabunny"),eggAnchor=new T.Group();
   eggAnchor.add(eggModel.root);scene.add(eggAnchor);eggAnchor.visible=false;
@@ -3339,7 +3344,7 @@ function PS_reefGarden(T, canvas, emit) {
 
   const life=PS_reefLife(VD(41791)), s=life.s;
   let aspect=1.5,viewWidth=8.1,focusX=0,focusZ=.10,focusY=.36,seenDark=-1,guest=null;
-  let liveLabel="",feedingScale=1;
+  let liveLabel="";
   const ray=new T.Raycaster(),ndc=new T.Vector2(),east=new T.Vector3(),up=new T.Vector3(),side=new T.Vector3();
   const basis=new T.Matrix4();
   function frameWidth(a){return clamp(5.00*a,4.55,8.85);}
@@ -3415,17 +3420,10 @@ function PS_reefGarden(T, canvas, emit) {
       shadowPos.setXYZ(i,x,height(x,z)+.009,z);
     }
     shadowPos.needsUpdate=true;
-    buds.forEach((bud,i)=>{
-      bud.visible=i<s.stock;
-      bud.scale.setScalar(s.sprout>0&&i===s.stock-1?.25+.75*soft((2.3-s.sprout)/1.15):1);
+    crops.forEach(({crust,shoot},id)=>{
+      const size=life.harvestSize(id);crust.visible=shoot.visible=size>0;
+      if(size){crust.geometry.setDrawRange(0,Math.ceil(size*24)*60*6);shoot.scale.setScalar(size);}
     });
-    morsel.visible=s.offering&&!egg;
-    if(morsel.visible){
-      const p=life.food;
-      if(s.state==="graze")feedingScale=Math.max(.20,feedingScale-.105*dt);
-      else feedingScale=1;
-      morsel.position.set(p.x,height(p.x,p.z)+.015,p.z);morsel.scale.setScalar(feedingScale);
-    }
     dust.position.x=Math.sin(s.t*.12)*.4*motion;
     dust.position.y=Math.sin(s.t*.19)*.035*motion;
     fronds.forEach((b,i)=>{b.rotation.z=(.075*s.flow+Math.sin(s.t*1.35+i)*.045)*motion;});
@@ -3457,6 +3455,73 @@ function PS_reefGarden(T, canvas, emit) {
       geos.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());
     }
   };
+}
+
+function PS_rationModel(T,variant){
+  const kind=PS_DIET[variant].model;
+  if(kind==="fish"){
+    const model=I8(),colors=variant==="dolphin"?["#658e9a","#dde1cd"]:variant==="fox"?["#7faba5","#ece7d5"]:["#779cad","#ebe6d2"];
+    model.root.children[0].material.color.set(colors[0]);model.root.children[1].material.color.set(colors[1]);model.tail.material.color.set(colors[0]);
+    return model;
+  }
+  const root=new T.Group(),geos=new Set(),mats=new Map();
+  function part(parent,geo,color){
+    geos.add(geo);
+    if(!mats.has(color))mats.set(color,new T.MeshStandardMaterial({color,roughness:.68,side:T.DoubleSide}));
+    const mesh=new T.Mesh(geo,mats.get(color));parent.add(mesh);return mesh;
+  }
+  const sphere=new T.SphereGeometry(1,14,10);
+  function oval(parent,color,x,y,z,sx,sy,sz){
+    const o=part(parent,sphere,color);o.position.set(x,y,z);o.scale.set(sx,sy,sz);return o;
+  }
+  function thread(parent,color,points,radius){
+    const curve=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)));
+    part(parent,new T.TubeGeometry(curve,8,radius,4,false),color);
+  }
+  let tail=null;
+  if(kind==="squid"){
+    oval(root,"#c38288",-.08,0,0,.24,.094,.087);oval(root,"#d8a8a7",.13,0,0,.087,.08,.097);
+    for(const side of [-1,1]){
+      const fin=oval(root,"#d9999a",-.17,.005,side*.071,.11,.026,.088);fin.rotation.y=side*.45;
+      oval(root,"#363746",.14,.026,side*.088,.026,.027,.012);
+    }
+    tail=new T.Group();tail.position.x=.17;root.add(tail);
+    for(let i=0;i<8;i++){
+      const a=i*Math.PI/4,y=.052*Math.sin(a),z=.063*Math.cos(a),len=i%4===0?.23:.15;
+      thread(tail,"#cf9a94",[[0,y,z],[len*.4,y*1.3-.018,z*1.35],[len,y*1.55-.04,z*1.7]],.011);
+    }
+  }else if(kind==="shrimp"||kind==="krill"){
+    const count=kind==="krill"?4:1;
+    for(let j=0;j<count;j++){
+      const shrimp=new T.Group();root.add(shrimp);
+      if(count>1){shrimp.scale.setScalar(.40);shrimp.position.set((j%2-.5)*.31,(Math.floor(j/2)-.5)*.16,.08*Math.sin(j*2));}
+      for(let i=0;i<7;i++)oval(shrimp,i%2?"#e2a083":"#c68172",-.17+i*.051,.038*Math.sin(i*.58),0,.055,.062-i*.004,.048-i*.003);
+      for(const side of [-1,1]){
+        oval(shrimp,"#3b3843",-.19,.037,side*.037,.016,.017,.012);
+        thread(shrimp,"#d99581",[[-.18,.022,side*.028],[-.27,.08,side*.076],[-.34,.052,side*.12]],.006);
+        for(let i=0;i<3;i++)thread(shrimp,"#dba68a",[[-.09+i*.068,0,side*.03],[-.06+i*.068,-.045,side*.052],[-.08+i*.068,-.07,side*.071]],.006);
+        const fin=oval(shrimp,"#c77e72",.171,-.018,side*.026,.071,.016,.034);fin.rotation.y=-side*.38;
+      }
+    }
+  }else if(kind==="seagrass"){
+    for(let i=0;i<5;i++){
+      const geo=new T.PlaneGeometry(.09,.53,2,12),p=geo.attributes.position,a=(i-2)*.47;
+      for(let j=0;j<p.count;j++){
+        const t=Math.max(0,Math.min(1,p.getY(j)/.53+.5));
+        p.setXYZ(j,p.getX(j)*(.12+.88*Math.sin(Math.PI*t)**.65)+Math.sin(a)*t*.21,(t-.5)*.45,Math.sin(4*t+i)*.056+t*.075*Math.cos(a));
+      }
+      geo.computeVertexNormals();part(root,geo,i%2?"#88a85b":"#608c62");
+    }
+  }else{
+    const rng=VD(4625);
+    for(let i=0;i<24;i++){
+      const x=(rng()-.5)*.57,y=(rng()-.5)*.31,z=(rng()-.5)*.28,r=.012+rng()*.017;
+      oval(root,i%3?"#efc88b":"#c7ded1",x,y,z,r*1.6,r,r);
+    }
+  }
+  return {root,tail,drift:["plankton","seagrass","krill"].includes(kind),dispose(){
+    sphere.dispose();geos.delete(sphere);geos.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());
+  }};
 }
 
 async function $D(canvas,{onEvent:emit=()=>{},initialVariant:variant0="reef",onRenderer:onRend=()=>{}}={}){
@@ -4130,7 +4195,7 @@ async function $D(canvas,{onEvent:emit=()=>{},initialVariant:variant0="reef",onR
   function feed(){
     if(!["pet","preview"].includes(mode)||fish||mealPose||hatchSeq||disposed)return false;
     ability=null;wake();
-    const md=I8(),b=preyBounds(0),side=S.pos.x>.05?-1:S.pos.x<-.05?1:Math.random()<.5?-1:1,plan=chooseMeal(),route=nextRoute(variant),hunt={...HUNT[variant],span:HUNT[variant].span*route.span*(.82+Math.random()*.34)};
+    const md=PS_rationModel(T,variant),b=preyBounds(0),side=S.pos.x>.05?-1:S.pos.x<-.05?1:Math.random()<.5?-1:1,plan=chooseMeal(),route=nextRoute(variant),hunt={...HUNT[variant],span:HUNT[variant].span*route.span*(.82+Math.random()*.34)};
     const baseScale=variant==="manta"||variant==="whale"?.67:variant==="turtle"?.64:.82;md.root.scale.setScalar(baseScale);
     md.root.position.set(side*b.x*(.50+Math.random()*.29),lerp(b.bot,b.top,.30+Math.random()*.54),-1.10+Math.random()*1.52);preyLimit(md.root.position);scene.add(md.root);
     const direction=new V3(-side,0,0),yaw=Math.atan2(direction.z,-direction.x);
@@ -4138,7 +4203,12 @@ async function $D(canvas,{onEvent:emit=()=>{},initialVariant:variant0="reef",onR
     // Save the rigid pieces' rest transforms; bend the rear of the fish during C-starts.
     const parts=md.root.children.map(o=>({o,p:o.position.clone(),q:o.quaternion.clone()}));
     fish={model:md,baseScale,age:0,ph:Math.random()*6.28,eating:0,plan,hunt,route,mirror:-side,parts,side:-side,leg:0,legTime:0,target:new V3(),vel:direction.clone().multiplyScalar(1.05),heading:direction.clone(),yaw,pitch:0,roll:0,burst:0,nextBurst:.55,tailPhase:0,travel:0,finish:false,finishAge:0,lastWake:-10,notified:false};
-    body.updateMatrixWorld(true);colliderFrame=-1;resolvePrey(fish,md.root.position.clone());preyWaypoint(fish);mealPose=null;wp=null;callT=0;S.chaseDist=9;S.boost=0;S.ext.multiplyScalar(.2);return true;
+    body.updateMatrixWorld(true);colliderFrame=-1;resolvePrey(fish,md.root.position.clone());
+    if(md.drift){
+      fish.finish=true;fish.vel.multiplyScalar(.1);
+      fish.target.copy(md.root.position);fish.target.x-=side*.48;fish.target.y-=.09;preyLimit(fish.target);
+    }else preyWaypoint(fish);
+    mealPose=null;wp=null;callT=0;S.chaseDist=9;S.boost=0;S.ext.multiplyScalar(.2);return true;
   }
   function resetPose(full){
     ability=null;mealPose=null;idleGesture=null;nextGesture=time+7;held=null;combing=null;call=null;callT=0;wp=null;slingshot=null;S.callLast=null;progressT=0;progressD=Infinity;sleeping=false;lastChomp=-10;jawV=0;nightExploreUntil=time+15;
@@ -4389,7 +4459,7 @@ async function $D(canvas,{onEvent:emit=()=>{},initialVariant:variant0="reef",onR
         root.position.copy(shark.root.localToWorld(new V3(...mp).add(offset)));
         // Keep the visibly shrinking fish outside the current body and fins until impact.
         const saved=fish.baseScale;fish.baseScale=size;const clear=resolvePrey(fish,root.position.clone());fish.baseScale=saved;root.visible=clear;
-        fish.model.tail.rotation.y=Math.sin(age*23)*.6;
+        if(fish.model.tail)fish.model.tail.rotation.y=Math.sin(age*23)*.6;
       }else{root.visible=false;root.scale.setScalar(.001);}
       if(!fish.windFx&&age>=m.wind*.55){fish.windFx=true;if(s.signature==="whip"){const tail=shark.root.localToWorld(new V3(2.6,1.0,0));burst("bubble",tail,7,.7);ripple(tail)}else if(s.filter){burst("bubble",mouth,5,.4)}else if(m.id==="sweep"||m.id==="brake"){burst("bubble",mouth,3,.4)}}
       if(age>=m.hit&&!fish.impact){fish.impact=true;lastChomp=time;sp.stretch.velocity-=s.filter?.08:s.signature==="ambush"?.32:.47;burst("bubble",mouth,s.filter?12:7,.65);if(m.fx==="ring")ripple(mouth);else if(m.fx==="spark")burst("spark",mouth,4,.48);else if(m.fx==="heart")burst("heart",mouth,2,.5);else burst("bubble",mouth,5,.6);}
@@ -4435,7 +4505,7 @@ async function $D(canvas,{onEvent:emit=()=>{},initialVariant:variant0="reef",onR
     const vigor=clamp(f.vel.length()/2.6,0,1.3);f.tailPhase+=dt*(9+vigor*12+kick*8);
     const wave=Math.sin(f.tailPhase),curve=(.13+.30*vigor)*wave+kick*.42*Math.sign(delta||f.plan.side);
     for(const part of f.parts){part.o.position.copy(part.p);part.o.quaternion.copy(part.q);const w=smooth((part.p.x+.10)/.38);part.o.position.z+=curve*.14*w;part.o.rotateY(curve*w*.55);}
-    f.model.tail.rotation.y+=Math.sin(f.tailPhase-.65)*(.30+.48*vigor)+kick*.25;
+    if(f.model.tail)f.model.tail.rotation.y+=Math.sin(f.tailPhase-.65)*(.30+.48*vigor)+kick*.25;
     if(!reduced.matches&&vigor>.75&&time-f.lastWake>.32){f.lastWake=time;burst("bubble",p,1,.28);}
     // A capture requires a real mouth-to-prey contact and completion of the chase.
     if(preyContact(f,p,mouth)){
@@ -4597,11 +4667,28 @@ function Kv(code) { return code ? code.slice(0, 5) + "-" + code.slice(5) : ""; }
 function JR(value) { return typeof value === "string" && value.length === 26 && [...value].every(character => eN.includes(character)); }
 const PS_PAIR_PROTOCOL = "plush-shark-care-v2";
 // A sponge garden belongs to one animal, including its food stock and completed care cycles.
+const PS_RATION_PRICE=12;
+const PS_DIET={
+  reef:{name:"Sardina",icon:"fish",model:"fish"},
+  seabunny:{name:"Esqueje de esponja",icon:"seed",model:"sponge"},
+  hammer:{name:"Camarón",icon:"shell",model:"shrimp"},
+  whale:{name:"Zooplancton",icon:"spark",model:"plankton"},
+  goblin:{name:"Calamar",icon:"jelly",model:"squid"},
+  fox:{name:"Arenque",icon:"fish",model:"fish"},
+  manta:{name:"Kril",icon:"spark",model:"krill"},
+  tiger:{name:"Calamar",icon:"jelly",model:"squid"},
+  dolphin:{name:"Caballa",icon:"fish",model:"fish"},
+  turtle:{name:"Pasto marino",icon:"leaf",model:"seagrass"}
+};
 const PS_GARDEN_ACTIONS = ["reefVent", "reefPlant", "reefGraze", "reefExplore", "reefShelter"];
 function PS_usesGarden(variant) { return mc[variant]?.habitat === "spongeReef"; }
 function PS_gardenState(value) {
+  const isPlot=id=>Number.isInteger(id)&&id>=0&&id<PS_REEF_PATCHES.length;
+  const plots=Array.isArray(value?.plots)?[...new Set(value.plots.filter(isPlot))].slice(0,3):
+    [0,1,2].slice(0,co(value?.buds,3));
   return {
-    buds: Number.isInteger(value?.buds) ? co(value.buds, 3) : 2,
+    plots,buds:plots.length,lastPlot:isPlot(value?.lastPlot)?value.lastPlot:plots.at(-1)??-1,
+    servedPlot:isPlot(value?.servedPlot)?value.servedPlot:-1,
     step: co(value?.step, 2),
     cycles: co(value?.cycles),
     revision: PS_careNumber(value?.revision),
@@ -4609,10 +4696,18 @@ function PS_gardenState(value) {
   };
 }
 
+function PS_newPlot(g) {
+  const sites=PS_REEF_PATCHES,occupied=new Set(g.plots),previous=sites[g.lastPlot];
+  // Start elsewhere every planting and keep the growing colonies on separate rocks.
+  for(const gap of [1.5,.85,0])for(let i=0;i<sites.length;i++){
+    const id=(g.lastPlot+5+i+sites.length)%sites.length,p=sites[id];
+    if(id!==g.lastPlot&&id!==g.servedPlot&&!occupied.has(id)&&(!previous||Math.hypot(p.x-previous.x,p.z-previous.z)>=gap)&&g.plots.every(other=>Math.hypot(p.x-sites[other].x,p.z-sites[other].z)>=gap))return id;
+  }
+}
 function PS_newPet(variant, now) {
-  const pet = { hatchAt: now + p3, meals: 0, joy: 68, energy: 80, fedAt: 0 };
+  const pet = { hatchAt: now + p3, rations: 0, meals: 0, joy: 68, energy: 80, fedAt: 0 };
   if (PS_usesGarden(variant)) {
-    pet.garden = PS_gardenState();
+    pet.garden = PS_gardenState({lastPlot:Math.floor(now/37)%PS_REEF_PATCHES.length});
   }
   return pet;
 }
@@ -4630,12 +4725,17 @@ function PS_gardenCare(pet, type, at) {
       next.hatchAt = Math.max(1, at) + p3;
       break;
     case "reefPlant":
-      if (g.buds >= 3) return pet;
-      next.garden.buds++;
+      if (g.buds >= 3 || !pet.rations) return pet;
+      next.garden.lastPlot=PS_newPlot(g);
+      next.garden.plots=[...g.plots,next.garden.lastPlot];
+      next.garden.buds=next.garden.plots.length;
+      next.rations=pet.rations-1;
       break;
     case "reefGraze":
       if (g.step !== 0 || !g.buds) return pet;
-      next.garden.buds--;
+      next.garden.servedPlot=g.plots[0];
+      next.garden.plots=g.plots.slice(1);
+      next.garden.buds=next.garden.plots.length;
       next.garden.step = 1;
       next.meals = co(pet.meals + 1);
       next.fedAt = at;
@@ -4657,10 +4757,7 @@ function PS_gardenCare(pet, type, at) {
   return next;
 }
 
-function PS_guestGarden(record) {
-  return record.queue.reduce((pet, entry) => PS_gardenCare(pet, entry.type, entry.at), record.snapshot.pet);
-}
-const PS_CARE_TYPES = new Set(["eat", "joy", "rest", ...PS_GARDEN_ACTIONS]);
+const PS_CARE_TYPES = new Set(["stockFood", "eat", "joy", "rest", ...PS_GARDEN_ACTIONS]);
 const PS_PENDING_LIMIT = 96;
 const PS_ICE = {
   iceServers: [
@@ -4688,6 +4785,7 @@ function PS_petSnapshot(value) {
   pet.fedAt = Number.isFinite(value.pet.fedAt) ? Math.max(0, value.pet.fedAt) : 0;
   return {
     variant: value.variant,
+    stocked: value.stocked === true,
     pet,
     palette: typeof value.palette === "string" && Object.hasOwn(Jv, value.palette) ? value.palette : "natural",
     accessory: typeof value.accessory === "string" && Object.hasOwn(Zv, value.accessory) &&
@@ -4750,6 +4848,7 @@ function PS_snapshotFor(record) {
   return {
     variant: record.variant,
     pet: lo.pets[record.variant],
+    stocked: true,
     palette: PS_palFor(record.variant),
     accessory: lo.equipped,
     ack: record.ack
@@ -4774,7 +4873,7 @@ function PS_acceptCare(code, record, batch) {
     const action = PS_careAction(value);
     if (!action || action.seq > ack + 1) break;
     if (action.seq <= ack) continue;
-    const own = { ...game, active: record.variant, extras: Number(action.extra) };
+    const own = { ...game, active: record.variant };
     const now = Date.now();
     const at = PS_usesGarden(own.active) ? Math.max(1,Math.min(now,action.at)) : now;
     const next = g3(own, action, at, true);
@@ -4967,7 +5066,7 @@ function PS_connectCare(code) {
   function update() {
     const record = current();
     if (!record || !ready) return;
-    if (record.left) send(record.role === "host" ? "ended" : "leave");
+    if (record.left) send(record.role === "host" ? "ended" : "leave", { ack: record.ack });
     else if (record.role === "host") send("state", { state: PS_snapshotFor(record) });
     else if (record.queue.length) send("care", { actions: record.queue });
   }
@@ -4988,7 +5087,7 @@ function PS_connectCare(code) {
         return;
       }
       if (!token && message.left === true) {
-        send("ended");
+        send("ended", { ack: record.ack });
         discard("", false);
         return;
       }
@@ -5000,7 +5099,9 @@ function PS_connectCare(code) {
       accept();
       update();
     } else if (role === "guest" && type === "ended") {
-      if (!PS_storeLink(code, null)) return;
+      const applied=Math.max(record.ack,PS_careNumber(message.ack));
+      const refund=record.queue.filter(a=>a.type==="stockFood"&&a.seq>applied).length*PS_RATION_PRICE;
+      if (!PS_storeLink(code, null, {game:{...lo,coins:co(lo.coins+refund)}})) return;
       send("ended-ack");
       PS_connections.delete(code);
       setTimeout(stop, 700);
@@ -5094,7 +5195,6 @@ manta:{name:"Luna",type:"Manta raya",title:"Huevo de manta",motto:"Vuela bajo el
 },
 Jv={natural:{name:"Color natural",top:"#566e78",belly:"#e9e6d9",accent:"#243e4b",natural:true},ocean:{name:"Azul océano",top:"#639fb4",belly:"#fff0db",accent:"#47798f"},lilac:{name:"Lavanda",top:"#a094c6",belly:"#fff3e8",accent:"#76659c"},mint:{name:"Menta",top:"#8ab7a0",belly:"#fff2de",accent:"#588a72"},peach:{name:"Melocotón",top:"#d89181",belly:"#fff0dc",accent:"#a2635c"}},
 Zv={
-snack:{name:"Pez extra",icon:"fish",description:"Un bocado para seguir creciendo.",price:12,kind:"snack"},
 hat:{name:"Gorrito de marinero",icon:"hat",description:"Blanco con ribete azul marino.",price:30,kind:"acc"},
 scarf:{name:"Pañuelo rojo",icon:"scarf",description:"Abriga el cuello en aguas frías.",price:28,kind:"acc"},
 goggles:{name:"Gafas de buceo",icon:"goggles",description:"Para explorar sin salpicaduras.",price:40,kind:"acc"},
@@ -5109,7 +5209,7 @@ Qv=()=>({version:1,active:null,pets:{},hammerUnlocked:!1,unlocked:[],coins:40,be
 co=(r,e=1e5)=>Number.isFinite(r)?Math.floor(Math.min(e,Math.max(0,r))):0,
 f3=r=>typeof r=="string"&&Object.hasOwn(mc,r);
 function PS_isUnlocked(r,v){return v==="reef"||(v==="hammer"?!!r.hammerUnlocked:(r.unlocked||[]).includes(v))}
-function W8(r,e,variant){return!r||typeof r!="object"||!Number.isFinite(r.hatchAt)?null:{hatchAt:Math.max(0,Math.min(e+p3,r.hatchAt)),meals:co(r.meals),joy:co(r.joy,100),energy:Number.isFinite(r.energy)?Math.min(100,Math.max(0,r.energy)):80,fedAt:Number.isFinite(r.fedAt)?Math.min(e,r.fedAt):0,...(PS_usesGarden(variant)?{garden:PS_gardenState(r.garden)}:{})}}
+function W8(r,e,variant){return!r||typeof r!="object"||!Number.isFinite(r.hatchAt)?null:{hatchAt:Math.max(0,Math.min(e+p3,r.hatchAt)),rations:co(r.rations,Number.MAX_SAFE_INTEGER),meals:co(r.meals),joy:co(r.joy,100),energy:Number.isFinite(r.energy)?Math.min(100,Math.max(0,r.energy)):80,fedAt:Number.isFinite(r.fedAt)?Math.min(e,r.fedAt):0,...(PS_usesGarden(variant)?{garden:PS_gardenState(r.garden)}:{})}}
 function sN(r,e=Date.now()){
 if(!r||r.version!==1)return Qv();
 let t={};for(let o of Object.keys(mc)){let a=W8(r.pets?.[o],e,o);a&&(t[o]=a)}
@@ -5136,9 +5236,13 @@ let{type:s}=e??{},i=Wy(r,t);
 if(s==="adopt"&&f3(e.variant)&&PS_isUnlocked(r,e.variant)){let a=r.pets[e.variant];return{...r,active:e.variant,pets:{...r.pets,[e.variant]:a??PS_newPet(e.variant,t)},updated:t}}
 if(s==="game"){let a=co(e.pearls,40),c=Math.min(co(e.coins,120),a*3);return a?{...r,coins:co(r.coins+c),bestPearls:Math.max(r.bestPearls,a),hammerUnlocked:r.hammerUnlocked||e.unlocked===!0&&a>=8,updated:t}:r}
 if(s==="jelly"){let a=co(e.shells,60),c=Math.min(co(e.coins,150),a*3);return a?{...r,coins:co(r.coins+c),bestShells:Math.max(r.bestShells,a),updated:t}:r}
+if(s==="stockFood"){
+  const v=e.variant??r.active,pet=r.pets[v];
+  if(!f3(v)||!pet||(!queuedCare&&r.coins<PS_RATION_PRICE)||pet.rations>=Number.MAX_SAFE_INTEGER)return r;
+  return {...r,coins:r.coins-(queuedCare?0:PS_RATION_PRICE),pets:{...r.pets,[v]:{...pet,rations:pet.rations+1}},updated:Math.max(t,r.updated)};
+}
 if(s==="buy"&&Object.hasOwn(Zv,e.item)){
 let a=Zv[e.item];
-if(a.kind==="snack"){return!i||PS_usesGarden(r.active)||i.remaining>0||r.coins<a.price?r:{...r,coins:r.coins-a.price,extras:r.extras+1,updated:t}}
 if(r.coins<a.price||r.owned.includes(e.item)||a.price<=0)return r;
 if(a.kind==="decor"&&(!i||i.remaining>0))return r;
 let o={...r,coins:r.coins-a.price,owned:[...r.owned,e.item],updated:t};
@@ -5160,8 +5264,11 @@ if(i && PS_usesGarden(r.active)){
   return after===before?r:{...r,pets:{...r.pets,[r.active]:after},updated:Math.max(r.updated,t)};
 }
 if(!i||i.remaining>0||s!=="eat"&&s!=="joy"&&s!=="rest"||s==="eat"&&!queuedCare&&t-i.fedAt<650)return r;
-let n=r.pets[r.active],o=s==="eat"?{...n,meals:co(n.meals+(r.extras>0?2:1)),joy:Math.min(100,n.joy+4),energy:Math.max(10,n.energy-3),fedAt:t}:s==="rest"?{...n,joy:Math.min(100,n.joy+2),energy:Math.min(100,n.energy+5)}:{...n,joy:Math.min(100,n.joy+co(e.points,5)),energy:Math.max(10,n.energy-.4)};
-return{...r,extras:r.extras-+(s==="eat"&&r.extras>0),pets:{...r.pets,[r.active]:o},updated:t}}
+let n=r.pets[r.active];
+const extra=s==="eat"&&(queuedCare?e.extra===true:!n.rations&&r.extras>0);
+if(s==="eat"&&!extra&&!n.rations)return r;
+let o=s==="eat"?{...n,rations:n.rations-Number(!extra),meals:co(n.meals+(extra?2:1)),joy:Math.min(100,n.joy+4),energy:Math.max(10,n.energy-3),fedAt:t}:s==="rest"?{...n,joy:Math.min(100,n.joy+2),energy:Math.min(100,n.energy+5)}:{...n,joy:Math.min(100,n.joy+co(e.points,5)),energy:Math.max(10,n.energy-.4)};
+return{...r,extras:r.extras-Number(extra&&!queuedCare),pets:{...r.pets,[r.active]:o},updated:t}}
 var q8={moon:'<path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.6 6.6 0 0 0 10.7 10.7Z"/>',hat:'<path d="M4 16h16M6.5 16c0-5 2.4-8.5 5.5-8.5s5.5 3.5 5.5 8.5"/><path d="M8 19h8"/>',scarf:'<path d="M5 8c3 2 11 2 14 0v4c-3 2-11 2-14 0Z"/><path d="M14 13v6l2-1.5 2 1.5v-6"/>',goggles:'<circle cx="7.5" cy="12" r="3.6"/><circle cx="16.5" cy="12" r="3.6"/><path d="M11.1 12h1.8M3.9 12H2M22 12h-1.9"/>',palette:'<path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.4-1.8-.5-1.2.3-2.2 1.5-2.2H17a4 4 0 0 0 4-4c0-5-4-10-9-10Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="15" cy="7.5" r="1"/>',jelly:'<path d="M5 12a7 7 0 0 1 14 0Z"/><path d="M8 12v6M12 12v8M16 12v6"/>',wave:'<path d="M2 13c2.8 0 3.6-5 6.4-5 3 0 3.7 5 6.5 5s3.7-5 7.1-5M2 18c2.8 0 3.6-5 6.4-5 3 0 3.7 5 6.5 5s3.7-5 7.1-5"/>',egg:'<path d="M20 14.1a8 8 0 1 1-16 0c0-3.7 3.6-11.4 8-11.4s8 7.7 8 11.4Z"/><path d="m8.8 11.4 2.5 2.6-1.3 2.6 2.8 2.6"/>',basket:'<path d="M3 10h18l-2.1 9.2a1 1 0 0 1-1 .8H6.1a1 1 0 0 1-1-.8L3 10ZM8 10l4-6 4 6M9 14v3m6-3v3"/>',heart:'<path d="M20.8 8.3c0 4.4-8.8 10.1-8.8 10.1S3.2 12.7 3.2 8.3a4.4 4.4 0 0 1 8.8-1.1 4.4 4.4 0 0 1 8.8 1.1Z"/>',coin:'<circle cx="12" cy="12" r="8.8"/><path d="m12 7 1.3 3.6L17 12l-3.7 1.4L12 17l-1.3-3.6L7 12l3.7-1.4L12 7Z"/>',"arrow-down":'<path d="M12 4v15m-6-6 6 6 6-6"/>',arrow:'<path d="M4 12h15m-6-6 6 6-6 6"/>',layers:'<path d="m12 3 9 5-9 5-9-5 9-5Zm9 9-9 5-9-5m18 4-9 5-9-5"/>',hand:'<path d="M8 13V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v5-2a1.5 1.5 0 0 1 3 0v5.5a6 6 0 0 1-6 6h-2a5.5 5.5 0 0 1-4.5-2.3l-3-4.2a1.6 1.6 0 0 1 2.3-2.1L8 14"/>',fish:'<path d="M15 12c-2.2 2.8-5 4.5-8.5 4.5-2.6 0-4.5-2-4.5-4.5s1.9-4.5 4.5-4.5c3.5 0 6.3 1.7 8.5 4.5Zm0 0 6-4v8l-6-4Zm-9 0h.01"/>',comb:'<path d="m5 9 10-5a2.1 2.1 0 0 1 2.8 1l.5.9a2 2 0 0 1-.8 2.8l-10 5M7 12l2 4m1-6 2 4m1-5 2 4m1-6 2 4m1-6 2 4"/>',zap:'<path d="m13 2-8 12h6l-1 8 9-12h-6l1-8Z"/>',reset:'<path d="M3.5 8.5A8.6 8.6 0 1 1 3.4 15M3 4v5h5"/>',sliders:'<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--paper)"/><circle cx="15" cy="12" r="2" fill="var(--paper)"/><circle cx="10" cy="18" r="2" fill="var(--paper)"/>',fabric:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 8v3m4-3v3m4-3v3M8 13v3m4-3v3m4-3v3"/>',spark:'<path d="m12 2 2.3 6.7L21 11l-6.7 2.3L12 20l-2.3-6.7L3 11l6.7-2.3L12 2Zm7 15v4m-2-2h4"/>',seed:'<path d="M12 20v-7m0 0C5 14 4 10 4 6c5 0 8 2 8 7Zm0 0c0-5 3-7 8-7 0 4-1 8-8 7Z"/>',leaf:'<path d="M5 20c3-4 5.5-7 9-9M7 17C1 13 7 5 20 4c1 10-5 16-13 13Z"/>',shell:'<path d="M12 20c-3.6 0-6-2.2-7.5-5.4C3.2 12 2.6 8 6 6.8 7 5 9 4.7 10.2 5 11 3.5 13 3.5 13.8 5 15 4.7 17 5 18 6.8c3.4 1.2 2.8 5.2 1.5 7.8C18 17.8 15.6 20 12 20Zm-5-9.2 3 6m2-7.7v8m5-6.3-3 6"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>',check:'<path d="m5 12 4 4 10-10"/>',lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>',eye:'<path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',send:'<path d="m21 3-7 18-4-7-7-4 18-7Zm-11 11 5-5"/>'};function uo(r,e=18){return`<svg viewBox="0 0 24 24" width="${e}" height="${e}" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${q8[r]??""}</svg>`}var ne=r=>document.getElementById(r);document.querySelectorAll("[data-icon]").forEach(r=>{r.innerHTML=uo(r.dataset.icon)});document.querySelectorAll("[data-icon-text]").forEach(r=>{r.insertAdjacentHTML("afterbegin",uo(r.dataset.iconText))});
 const PS_connections = new Map();
 let PS_selectedLink = "";
@@ -5176,8 +5283,9 @@ function iu() {
   const record = PS_guestView();
   if (!record) return lo;
   const shared = record.snapshot;
-  const pet = PS_usesGarden(shared.variant) ? PS_guestGarden(record) : shared.pet;
-  return { ...lo, active: shared.variant, pets: { [shared.variant]: pet }, equipped: shared.accessory };
+  let view={...lo,active:shared.variant,pets:{[shared.variant]:shared.pet},equipped:shared.accessory};
+  for(const action of record.queue)view=g3(view,action,action.at,true);
+  return view;
 }
 
 function eS() { return xc ?? iu().active ?? "reef"; }
@@ -5197,7 +5305,7 @@ function PS_habitatKey() {
 
 function _p(action) {
   const shared = PS_guestView();
-  if (shared && PS_CARE_TYPES.has(action.type)) return PS_queueCare(lo.care.view, shared, action);
+  if (shared && !xc && PS_CARE_TYPES.has(action.type)) return PS_queueCare(lo.care.view, shared, action);
   const before = lo;
   let after = g3(before, action);
   if (after === before) return false;
@@ -5207,8 +5315,10 @@ function _p(action) {
     record.role === "host" && record.token && !record.left &&
     (before.pets[record.variant] !== after.pets[record.variant] || before.equipped !== after.equipped)
   );
-  if (!PS_storeGame(after, bonds.length > 0)) {
-    cN("No se pudo guardar el cuidado compartido.");
+  const purchase=after.coins<before.coins;
+  const usedFood=["eat","reefPlant","reefGraze"].includes(action.type);
+  if (!PS_storeGame(after, purchase || usedFood || bonds.length > 0)) {
+    cN(purchase?"No se pudo guardar la compra.":usedFood?"No se pudo guardar la ración.":"No se pudo guardar el cuidado compartido.");
     return false;
   }
   if (boughtGarden) xc = null;
@@ -5218,25 +5328,18 @@ function _p(action) {
 }
 
 function PS_queueCare(code, record, action) {
-  const { pet } = record.snapshot;
-  const at = Date.now();
-  if (PS_usesGarden(record.snapshot.variant)) {
-    const projected = PS_guestGarden(record);
-    if (PS_gardenCare(projected, action.type, at) === projected) return false;
-  } else if (at < pet.hatchAt || PS_GARDEN_ACTIONS.includes(action.type)) return false;
-  if (action.type === "eat") {
-    const previousMeal = record.queue.slice().reverse().find(entry => entry.type === "eat");
-    if (at - Math.max(pet.fedAt, previousMeal?.at ?? 0) < 650) return false;
+  const at=Date.now(),variant=record.snapshot.variant;
+  if(record.queue.length>=PS_PENDING_LIMIT){cN("Espera a que se sincronicen tus cuidados pendientes.");return false;}
+  if(action.variant&&action.variant!==variant)return false;
+  if(!record.snapshot.stocked&&["stockFood","eat","reefPlant","reefGraze"].includes(action.type)){
+    cN("El otro dispositivo necesita actualizar el criadero para compartir las raciones.");return false;
   }
-  if (action.type === "rest" &&
-      (pet.energy >= 100 && pet.joy >= 100 || record.queue.some(entry => entry.type === "rest"))) return false;
-  if (record.queue.length >= PS_PENDING_LIMIT) {
-    if (action.type === "eat" || PS_GARDEN_ACTIONS.includes(action.type)) cN("Hay cuidados pendientes. Espera a que se sincronicen para añadir más.");
-    return false;
-  }
-  const extra = action.type === "eat" && lo.extras > 0;
-  const entry = { ...action, at, extra, seq: record.ack + record.queue.length + 1 };
-  const game = extra ? { ...lo, extras: lo.extras - 1 } : lo;
+  const view=iu(),pet=view.pets[variant];
+  if(action.type==="rest"&&(pet.energy>=100&&pet.joy>=100||record.queue.some(a=>a.type==="rest")))return false;
+  const next=g3(view,action,at);
+  if(next===view)return false;
+  const entry={...action,at,extra:next.extras<view.extras,seq:record.ack+record.queue.length+1};
+  const game={...lo,coins:next.coins,extras:next.extras};
   if (!PS_storeLink(code, { ...record, queue: [...record.queue, entry] }, { game })) {
     cN("No se pudo guardar el cuidado compartido.");
     return false;
@@ -5681,11 +5784,9 @@ function T3() {
 
 for (const control of ["fur", "speed"]) ne(control).addEventListener("input", T3);
 PS_restore();
-let PS_demoMeal = false;
 
 function Xy() {
   bp = null;
-  PS_demoMeal = false;
 }
 
 function uN(combing) {
@@ -5752,10 +5853,11 @@ function PS_showGarden(mode, variant, pet, viewMode) {
   ne("stage-tip").lastElementChild.textContent = PS_reefActivity || "Explorando el arrecife";
   ne("reef-guide").textContent = demo ? "Nube sigue el olor de las esponjas. Toca una roca para guiarla." : egg
     ? waiting ? "Inicia la incubación de tu huevo compartido." : "El huevo se abrirá al terminar la cuenta atrás."
-    : [g.buds ? "Ofrécele un brote de esponja para empezar el ciclo." : "Cultiva un brote para que Nube pueda pastar.",
+    : [g.buds ? "Ofrécele un brote de esponja para empezar el ciclo." : saved.rations?"Planta un esqueje en el arrecife para que Nube pueda pastar.":"Compra un esqueje en la tienda y plántalo en el arrecife.",
        "Ahora deja que siga el rastro de las esponjas por la roca.", "Llévala al refugio para descansar y completar el ciclo."][g.step];
   ne("reef-stock").hidden = egg || demo;
-  ne("reef-stock-value").textContent = g.buds + "/3 brotes";
+  ne("reef-stock-value").textContent = `${saved?.rations??0} esquejes · ${g.buds}/3 plantados`;
+  ne("reef-shop").hidden=demo;
   ne("reef-adopt").hidden = !demo;
   const unlocked = PS_isUnlocked(lo,"seabunny"), price = mc.seabunny.price;
   ne("reef-adopt").disabled = !sharedEntry && !unlocked && lo.coins < price;
@@ -5763,7 +5865,7 @@ function PS_showGarden(mode, variant, pet, viewMode) {
     unlocked ? "Adoptar huevo" : `Comprar · ${price} conchas`;
   for (const b of ne("reef-panel").querySelectorAll("[data-reef-care]")) {
     const act = b.dataset.reefCare;
-    b.hidden = act === "reefVent" ? !waiting : egg || demo && act === "reefPlant";
+    b.hidden = act === "reefVent" ? !waiting : egg || demo && (act === "reefPlant" || act === "reefGraze");
     b.disabled = !!saved && PS_gardenCare(saved, act, Date.now()) === saved;
     b.classList.toggle("is-next", !egg && !demo && act === [g.buds ? "reefGraze" : "reefPlant","reefExplore","reefShelter"][g.step]);
   }
@@ -5791,6 +5893,7 @@ function PS_visitNube(adopt = false) {
 }
 ne("meet-nube").addEventListener("click", () => PS_visitNube());
 ne("reef-adopt").addEventListener("click", () => PS_visitNube(true));
+ne("reef-shop").addEventListener("click", () => hN("shop"));
 ne("reef-panel").addEventListener("click", event => {
   const button = event.target.closest("[data-reef-care]");
   if (!button || button.disabled || !PS_usesGarden(eS())) return;
@@ -5853,8 +5956,10 @@ function Ai() {
   ne("species-name").textContent = PS_TRAITS[variant].name;
   ne("species-detail").textContent = PS_TRAITS[variant].detail;
   ne("dash").lastChild.textContent = PS_TRAITS[variant].action;
-  ne("feed").disabled = mode === "egg" || !!bp || (mode === "preview" ? !es || !gp : !!es && !gp);
-  ne("feed").lastChild.textContent = mode === "preview" ? "Probar alimentación" : "Alimentar";
+  const diet=PS_DIET[variant],stock=(pet?.rations??0)+lo.extras,feed=ne("feed");
+  if(feed.dataset.diet!==variant){feed.firstElementChild.outerHTML=uo(diet.icon,16);feed.dataset.diet=variant;}
+  feed.disabled=mode!=="pet"||!!bp||!!es&&!gp;
+  feed.lastChild.textContent=mode==="preview"?diet.name:stock?`Ofrecer ${diet.name.toLowerCase()} · ${stock}`:`Comprar ${diet.name.toLowerCase()}`;
   for (const control of ["comb", "dash"]) ne(control).disabled = !gp || mode === "egg";
   for (const swatch of ne("swatches").querySelectorAll("button")) swatch.disabled = !!guest;
   const palette = PS_viewPalette();
@@ -5864,7 +5969,7 @@ function Ai() {
   const growth = ne("growth").lastElementChild;
   if (mode === "pet") {
     growth.firstElementChild.textContent = pet.level === 1 ? "Cría" : pet.level === 2 ? "Juvenil" : "Adulto";
-    growth.lastElementChild.textContent = `${pet.meals} ${pet.meals === 1 ? "comida" : "comidas"} · Ánimo ${pet.joy}% · Energía ${Math.round(pet.energy ?? 80)}%${lo.extras ? ` · ${lo.extras} extra` : ""}`;
+    growth.lastElementChild.textContent = `${pet.meals} ${pet.meals === 1 ? "comida" : "comidas"} · Ánimo ${pet.joy}% · Energía ${Math.round(pet.energy ?? 80)}% · Raciones ${stock}`;
   } else {
     growth.firstElementChild.textContent = mode === "egg" ? "En incubación" : "Vista previa";
     growth.lastElementChild.textContent = mode === "egg" ? "El huevo ya está calentito." : "Elige un huevo para empezar.";
@@ -5895,7 +6000,7 @@ ne("close-sheet").addEventListener("click", () => ne("sheet").close());
 ne("sheet").addEventListener("close", () => { jy = null; });
 
 function PS_finishMeal(message) {
-  if (!_p({ type: "eat" })) return;
+  if (!_p({ type: "eat" })) {yc("No queda una ración disponible para esta comida.");return;}
   const waiting = PS_guestView() && PS_connections.get(lo.care.view)?.phase !== "connected";
   yc(waiting ? "Cuidado guardado. Se sincronizará cuando se conecten." : message);
 }
@@ -5910,10 +6015,8 @@ function Z8({ type, name }) {
   if (type === "meal-move") { yc(name); return; }
   if (type === "error") { M3(); return; }
   if (type === "eat" && bp === PS_habitatKey()) {
-    const demo = PS_demoMeal;
     Xy();
-    if (demo) yc("Demostración completada");
-    else PS_finishMeal("¡Se comió el pececito!");
+    PS_finishMeal(`${mc[eS()].name} terminó su ración de ${PS_DIET[eS()].name.toLowerCase()}.`);
     Ai();
   }
   if (type === "feed-missed" && bp) { Xy(); Ai(); }
@@ -5937,18 +6040,12 @@ function M3() {
 }
 
 ne("feed").addEventListener("click", () => {
-  const pet = Wy(iu());
-  const demo = !!xc || !pet;
-  if (bp || !demo && pet?.remaining) return;
-  if (!es) {
-    if (!demo) PS_finishMeal("¡Alimentado!");
-    return;
-  }
-  if (gp && es.feed() !== false) {
-    bp = PS_habitatKey();
-    PS_demoMeal = demo;
-    yc(demo ? "Demostración de alimentación" : "¡A por el pececito!");
-    Ai();
+  const pet=Wy(iu()),variant=eS();
+  if(bp||xc||!pet||pet.remaining||PS_usesGarden(variant))return;
+  if(!pet.rations&&!lo.extras){hN("shop");return;}
+  if(!es){PS_finishMeal(`${mc[variant].name} terminó su ración de ${PS_DIET[variant].name.toLowerCase()}.`);return;}
+  if(gp&&es.feed()!==false){
+    bp=PS_habitatKey();yc(`Ofreciste ${PS_DIET[variant].name.toLowerCase()} a ${mc[variant].name}.`);Ai();
   }
 });
 
@@ -6006,21 +6103,37 @@ function Y8(r){
 }
 /* ===== Tienda de la marea 2.0 ===== */
 function dN(){
-  let r=lo,e=Wy(r),can=!!(e&&!e.remaining);
-  ne("sheet-body").dataset.kind="shop";
-  let key=JSON.stringify([r.coins,r.owned,r.decor,r.equipped,r.theme,can,r.active,eS()]);
-  if(ne("sheet-body").dataset.rendered===key)return;
-  ne("sheet-body").dataset.rendered=key;
-  const groups=[["Accesorios","acc"],["Temas de acuario","theme"],["Decoración","decor"],["Cuidados","snack"]];
+  const r=lo,e=Wy(r),can=!!(e&&!e.remaining),variant=eS(),diet=PS_DIET[variant];
+  const guest=!xc&&PS_guestView(),pet=xc?lo.pets[variant]:iu().pets[variant];
+  const egg=mc.seabunny,hasEgg=PS_isUnlocked(r,"seabunny"),available=!!pet&&(!guest||guest.snapshot.stocked);
+  const body=ne("sheet-body");
+  const key=JSON.stringify([r.coins,r.owned,r.decor,r.equipped,r.theme,can,variant,hasEgg,available,pet?.rations,r.extras]);
+  if(body.dataset.kind==="shop"&&body.dataset.rendered===key)return;
+  body.dataset.kind="shop";body.dataset.rendered=key;
+  const foodDetail=!pet?`Adopta a ${mc[variant].name} para guardar sus raciones.`:
+    !available?"Actualiza el criadero en el otro dispositivo.":PS_usesGarden(variant)?
+    `Un esqueje para plantar. Tienes ${pet.rations} sin plantar.`:
+    `Una ración para ${mc[variant].name}. Raciones disponibles · ${pet.rations+r.extras}.`;
+  const foodCard=`<h4 class="store-title">Alimento de ${mc[variant].name}</h4><div class="store-grid"><article class="store-item"><span class="store-icon">${uo(diet.icon,21)}</span><div><h3>${diet.name}</h3><p>${foodDetail}</p></div><button class="secondary" type="button" data-ration="${variant}" ${!available||r.coins<PS_RATION_PRICE?"disabled":""}>${uo("coin",14)}Comprar · ${PS_RATION_PRICE}</button></article></div>`;
+  const eggCard=`<h4 class="store-title">Huevos</h4><div class="store-grid"><article class="store-item"><span class="store-icon">${uo("egg",21)}</span><div><h3>${egg.title}</h3><p>${hasEgg?"Ya está en tu criadero.":"Eclosiona un minuto después de la compra."}</p></div><button class="secondary" type="button" data-store-egg="seabunny" ${hasEgg||r.coins<egg.price?"disabled":""}>${uo(hasEgg?"check":"coin",14)}${hasEgg?"Adquirido":`Comprar · ${egg.price}`}</button></article></div>`;
+  const groups=[["Accesorios","acc"],["Temas de acuario","theme"],["Decoración","decor"]];
   const card=(id,i)=>{
     const owned=i.price<=0||r.owned.includes(id),on=i.kind==="acc"?r.equipped===id:i.kind==="theme"?r.theme===id:r.decor===id;
-    const needPet=(i.kind==="snack"||i.kind==="decor")&&!can || i.kind==="snack"&&(PS_usesGarden(r.active)||PS_usesGarden(eS()));
+    const needPet=i.kind==="decor"&&!can;
     const dis=owned?i.kind==="theme"&&on||needPet&&i.kind==="decor"&&!owned:needPet||r.coins<i.price;
     const label=owned?(i.kind==="theme"?(on?"En uso":"Usar"):on?"Quitar":"Poner"):`${i.price} conchas`;
     return`<article class="store-item${on?" is-on":""}"><span class="store-icon">${uo(i.icon,21)}</span><div><h3>${i.name}</h3><p>${i.description}</p></div><button type="button" class="secondary" data-shop="${id}" ${dis?"disabled":""}>${uo(owned?"check":"coin",14)}${label}</button></article>`;
   };
-  ne("sheet-body").innerHTML=groups.map(([t,k])=>`<h4 class="store-title">${t}</h4><div class="store-grid">${Object.entries(Zv).filter(([,i])=>i.kind===k).map(([id,i])=>card(id,i)).join("")}</div>`).join("")+
-    `<p class="pair-status" style="margin-top:9px">Los huevos de Nube y de las especies raras se compran en «Elige tu huevo».${can?"":" Tu mascota debe nacer antes de comprar algas, caracolas o peces."}</p>`;
+  body.innerHTML=foodCard+eggCard+groups.map(([t,k])=>`<h4 class="store-title">${t}</h4><div class="store-grid">${Object.entries(Zv).filter(([,i])=>i.kind===k).map(([id,i])=>card(id,i)).join("")}</div>`).join("")+
+    `<p class="pair-status" style="margin-top:9px">Los demás huevos están en «Elige tu huevo».${can?"":" Tu mascota debe nacer antes de comprar decoración."}</p>`;
+  body.querySelector("[data-ration]").addEventListener("click",()=>{
+    if(_p({type:"stockFood",variant}))cN(`Compraste una ración de ${diet.name.toLowerCase()} para ${mc[variant].name}.`);
+  });
+  body.querySelector("[data-store-egg]").addEventListener("click",()=>{
+    if(_p({type:"buyegg",variant:"seabunny"})){
+      ne("sheet").close();ne("stage").scrollIntoView({block:"nearest"});yc("El huevo de Nube ha empezado a incubarse.");
+    }
+  });
   ne("sheet-body").querySelectorAll("[data-shop]").forEach(b=>b.addEventListener("click",()=>{
     const id=b.dataset.shop,i=Zv[id],owned=i.price<=0||r.owned.includes(id);
     _p(owned?{type:"use",item:id}:{type:"buy",item:id});dN();PS_sync(iu());
